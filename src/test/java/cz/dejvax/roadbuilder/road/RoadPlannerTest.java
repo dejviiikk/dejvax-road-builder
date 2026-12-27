@@ -53,7 +53,7 @@ class RoadPlannerTest {
         var s = RoadSettings.preset("city");
         assertThrows(IllegalArgumentException.class, () -> plan(List.of(), s));
         assertThrows(IllegalArgumentException.class, () -> plan(List.of(new Point(0, 64, 0), new Point(0, 64, 0)), s));
-        assertThrows(IllegalArgumentException.class, () -> plan(List.of(new Point(0, 64, 0), new Point(20, 65, 0)), s));
+        assertThrows(IllegalArgumentException.class, () -> plan(List.of(new Point(0, 64, 0), new Point(20, 75, 0)), s));
         assertThrows(IllegalArgumentException.class, () -> plan(List.of(new Point(0, 64, 0), new Point(513, 64, 0)), s));
     }
     @Test void lengthLimitIncludesAllSegments() {

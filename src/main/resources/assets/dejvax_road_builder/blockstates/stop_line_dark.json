@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "dejvax_road_builder:block/stop_line_dark",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "dejvax_road_builder:block/stop_line_dark"
+    },
+    "axis=y": {
+      "model": "dejvax_road_builder:block/stop_line_dark"
+    }
+  }
+}

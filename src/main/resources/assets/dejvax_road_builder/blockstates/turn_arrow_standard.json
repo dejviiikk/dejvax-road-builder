@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dejvax_road_builder:block/turn_arrow_standard",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "dejvax_road_builder:block/turn_arrow_standard",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dejvax_road_builder:block/turn_arrow_standard",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dejvax_road_builder:block/turn_arrow_standard",
+      "y": 270
+    }
+  }
+}

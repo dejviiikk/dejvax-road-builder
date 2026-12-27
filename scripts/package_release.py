@@ -8,7 +8,8 @@ verify()
 root = Path(__file__).resolve().parents[1]
 output = root / 'dist'
 output.mkdir(exist_ok=True)
-jar = root / 'build/libs/dejvax-road-builder-0.1.0-alpha.jar'
+version = next(line.split('=', 1)[1] for line in (root / 'gradle.properties').read_text().splitlines() if line.startswith('version='))
+jar = root / f'build/libs/dejvax-road-builder-{version}.jar'
 destination = output / jar.name
 shutil.copy2(jar, destination)
 digest = hashlib.sha256(destination.read_bytes()).hexdigest()

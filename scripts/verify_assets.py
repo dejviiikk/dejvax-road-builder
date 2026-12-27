@@ -14,7 +14,7 @@ def verify():
     for path in files:
         json.loads(path.read_text(encoding='utf-8'))
     blocks = list((RES / f'assets/{MOD}/blockstates').glob('*.json'))
-    assert len(blocks) == 13
+    assert len(blocks) == 24
     for block in blocks:
         name = block.stem
         for related in [f'assets/{MOD}/models/block/{name}.json', f'assets/{MOD}/items/{name}.json',
@@ -35,12 +35,13 @@ def verify():
         data = path.read_bytes()
         assert data[:8] == b'\x89PNG\r\n\x1a\n', path
         assert struct.unpack('>II', data[16:24]) == (16, 16), path
-    jars = [p for p in (ROOT / 'build/libs').glob('*.jar') if not p.name.endswith('-sources.jar')]
+    version = next(line.split('=', 1)[1] for line in (ROOT / 'gradle.properties').read_text().splitlines() if line.startswith('version='))
+    jars = list((ROOT / 'build/libs').glob(f'dejvax-road-builder-{version}.jar'))
     assert len(jars) == 1, 'Expected exactly one distributable jar'
     with zipfile.ZipFile(jars[0]) as jar:
         names = jar.namelist()
         metadata = json.loads(jar.read('fabric.mod.json'))
-        assert metadata['version'] == '0.1.0-alpha'
+        assert metadata['version'] == version
         assert metadata['depends']['minecraft'] == '26.3'
         assert 'cz/dejvax/roadbuilder/RoadBuilder.class' in names
         assert not any('RoadGameTests' in n or 'dejvax_road_builder_test' in n for n in names)

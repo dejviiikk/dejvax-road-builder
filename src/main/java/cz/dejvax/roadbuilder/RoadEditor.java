@@ -16,11 +16,15 @@ public final class RoadEditor {
     public static final class Session {
         public final List<RoadPlanner.Point> points = new ArrayList<>();
         public RoadSettings settings = RoadSettings.preset("city");
+        public RoadOptions options = RoadOptions.defaults();
+        public final List<RoadPlanner.Route> staged = new ArrayList<>();
+        public final List<BlockPos> attachments = new ArrayList<>();
         public ResourceKey<Level> dimension;
         List<RoadPlanner.Cell> preview = List.of();
         long previewUntil;
+        Map<BlockPos, BlockState> observed = Map.of();
         Undo undo;
-        public void invalidate() { preview = List.of(); previewUntil = 0; }
+        public void invalidate() { preview = List.of(); previewUntil = 0; observed = Map.of(); }
     }
     record Change(BlockPos pos, BlockState before, BlockState after) {}
     record Undo(ResourceKey<Level> dimension, List<Change> changes) {}
@@ -53,42 +57,101 @@ public final class RoadEditor {
     public static void addPoint(ServerPlayer player, BlockPos pos) {
         requireBuilder(player);
         Session s = session(player);
-        if (!s.points.isEmpty() && !player.level().dimension().equals(s.dimension)) throw new IllegalArgumentException("Nejprve vymaž trasu: /road clear.");
+        if ((!s.points.isEmpty() || !s.staged.isEmpty() || !s.attachments.isEmpty()) && !player.level().dimension().equals(s.dimension)) throw new IllegalArgumentException("Nejprve vymaž síť: /road clear.");
         if (s.points.size() >= 16) throw new IllegalArgumentException("Nejvýše 16 bodů; /road clear vymaže výběr.");
-        if (!s.points.isEmpty() && s.points.getFirst().y() != pos.getY()) throw new IllegalArgumentException("Všechny body musí být ve stejné výšce.");
         var point = new RoadPlanner.Point(pos.getX(), pos.getY(), pos.getZ());
         if (!s.points.isEmpty() && s.points.getLast().equals(point)) throw new IllegalArgumentException("Vyber jiný bod.");
         s.dimension = player.level().dimension(); s.points.add(point); s.invalidate();
         message(player, "Bod " + s.points.size() + ": " + pos.toShortString() + ". /road preview zobrazí náhled; /road otevře editor.");
     }
+    public static void stage(ServerPlayer player) {
+        requireBuilder(player); Session s=session(player);
+        if(s.staged.size()+s.attachments.size()>=7)throw new IllegalArgumentException("Síť smí obsahovat nejvýše 8 tras.");
+        RoadPlanner.plan(s.points,s.settings,s.options);
+        s.staged.add(new RoadPlanner.Route(s.points,s.settings,s.options));s.points.clear();s.invalidate();
+        message(player,"Trasa přidána do sítě. Vyber body další trasy nebo zobraz /road preview. Křížení se sjednotí automaticky.");
+    }
+    public static void attach(ServerPlayer player,BlockPos pos) {
+        requireBuilder(player);Session s=session(player);
+        if((!s.points.isEmpty() || !s.staged.isEmpty() || !s.attachments.isEmpty()) && !player.level().dimension().equals(s.dimension))throw new IllegalArgumentException("Nejprve /road clear.");
+        if(s.staged.size()+s.attachments.size()>=7)throw new IllegalArgumentException("Příliš mnoho tras.");
+        var connection=RoadConnections.inspect(player,pos,s.options);
+        if(s.attachments.contains(pos))throw new IllegalArgumentException("Tato cesta je už připojena.");
+        s.dimension=player.level().dimension();s.attachments.add(pos.immutable());s.invalidate();
+        BlockPos center=connection.center();
+        message(player,"Připojena stávající cesta. Střed: "+center.toShortString()+". Přidej jej jako bod nové trasy příkazem /road point "+center.getX()+" "+center.getY()+" "+center.getZ()+".");
+    }
     public static void preview(ServerPlayer player) {
         requireBuilder(player);
         Session s = session(player);
         if (!player.level().dimension().equals(s.dimension)) throw new IllegalArgumentException("Vyber alespoň dva body v této dimenzi.");
-        List<RoadPlanner.Cell> plan = RoadPlanner.plan(s.points, s.settings);
-        changes(player, plan, s.settings); // Validate before showing an apparently buildable preview.
+        s.invalidate();
+        List<RoadPlanner.Route> routes=new ArrayList<>(s.staged);
+        Map<BlockPos,BlockState> observed=new LinkedHashMap<>();
+        for(BlockPos pos:s.attachments) {
+            var connection=RoadConnections.inspect(player,pos,s.options);
+            routes.add(connection.route());observed.putAll(connection.observed());
+        }
+        if(!s.points.isEmpty())routes.add(new RoadPlanner.Route(s.points,s.settings,s.options));
+        List<RoadPlanner.Cell> plan = AdvancedRoadPlanner.network(routes);
+        changes(player, plan, s.settings, s.options, observed);
         s.preview = plan; s.previewUntil = player.level().getGameTime() + 600;
+        s.observed=Map.copyOf(observed);
         message(player, "Náhled na 30 sekund: " + plan.size() + " povrchových bloků. Barvy: asfalt šedě, značení bíle/žlutě, chodník modře, obruba oranžově. Potvrď /road build.");
     }
-    private static List<Change> changes(ServerPlayer player, List<RoadPlanner.Cell> plan, RoadSettings settings) {
+    private static List<Change> changes(ServerPlayer player, List<RoadPlanner.Cell> plan, RoadSettings settings, RoadOptions options, Map<BlockPos,BlockState> observed) {
         var level = player.level();
-        List<Change> changes = new ArrayList<>();
+        Map<BlockPos,Change> changes = new LinkedHashMap<>();
         for (var cell : plan) {
             var p = cell.point();
             BlockPos surface = new BlockPos(p.x(), p.y(), p.z());
-            for (int h = 0; h <= 3; h++) {
+            // Fill only empty/replaceable space, stop at real support. No unbounded columns.
+            for(int depth=1;depth<=options.foundationDepth();depth++) {
+                BlockPos pos=surface.below(depth);validatePosition(player,pos);
+                BlockState before=level.getBlockState(pos);observed.put(pos,before);
+                // A solid existing foundation (including bedrock) is observed, never replaced.
+                if(!before.isAir() && !before.canBeReplaced() && before.getFluidState().isEmpty() && !before.hasBlockEntity())break;
+                protect(level,pos,before);
+                putChange(changes,pos,before,Blocks.STONE.defaultBlockState());
+                if(depth==options.foundationDepth()) {
+                    BlockPos base=pos.below();validatePosition(player,base);BlockState support=level.getBlockState(base);observed.put(base,support);
+                    if(support.isAir() || support.canBeReplaced() || !support.getFluidState().isEmpty() || support.hasBlockEntity())
+                        throw new IllegalArgumentException("Podloží chybí nebo je nevhodné v limitu "+options.foundationDepth()+" na "+surface.toShortString());
+                }
+            }
+            int raised=cell.raised()?1:0;
+            for (int h = 0; h <= 3+raised; h++) {
                 BlockPos pos = surface.above(h);
                 validatePosition(player, pos);
                 BlockState before = level.getBlockState(pos);
-                if (before.hasBlockEntity() || before.getDestroySpeed(level, pos) < 0 || !before.getFluidState().isEmpty()) {
-                    throw new IllegalArgumentException("Chráněný blok, kapalina nebo blok s daty na " + pos.toShortString());
-                }
-                if (h > 0 && !before.isAir() && !before.canBeReplaced()) throw new IllegalArgumentException("Překážka nad silnicí na " + pos.toShortString() + ". ALPHA nekácí ani nebourá stavby.");
-                BlockState after = h == 0 ? RoadBlocks.state(cell, settings) : Blocks.AIR.defaultBlockState();
-                if (!before.equals(after)) changes.add(new Change(pos, before, after));
+                observed.put(pos,before);protect(level,pos,before);
+                BlockState after=h==0 && raised==1 ? RoadBlocks.BLOCKS.get("curb").defaultBlockState()
+                    : h==raised ? RoadBlocks.state(cell,settings) : Blocks.AIR.defaultBlockState();
+                if(h>0 && !before.equals(after) && !before.isAir() && !before.canBeReplaced()
+                    && !(options.earthworks() && natural(before)) && !before.is(RoadBlocks.BLOCKS.get("traffic_island")) && !before.is(RoadBlocks.BLOCKS.get("median_strip")))
+                    throw new IllegalArgumentException("Překážka nad silnicí na "+pos.toShortString()+". Zemní práce dovolí jen přírodní zeminu/kámen.");
+                putChange(changes,pos,before,after);
             }
         }
-        return changes;
+        if(changes.size()>200_000)throw new IllegalArgumentException("Operace přesahuje 200 000 změn; rozděl ji.");
+        // Foundations first, then surfaces, then clearing/raised features.
+        return changes.values().stream().sorted(Comparator.comparingInt(c->c.pos().getY())).toList();
+    }
+    private static void putChange(Map<BlockPos,Change> changes,BlockPos pos,BlockState before,BlockState after) {
+        if(!before.equals(after)) {
+            Change old=changes.putIfAbsent(pos,new Change(pos,before,after));
+            if(old!=null && !old.after().equals(after))throw new IllegalArgumentException("Konfliktní výšky povrchu nebo podloží na "+pos.toShortString());
+        }
+    }
+    private static void protect(ServerLevel level,BlockPos pos,BlockState state) {
+        if(state.hasBlockEntity() || state.getDestroySpeed(level,pos)<0 || !state.getFluidState().isEmpty())throw new IllegalArgumentException("Chráněný blok, kapalina nebo blok s daty na "+pos.toShortString());
+    }
+    private static boolean natural(BlockState state) {
+        return state.is(Blocks.STONE) || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.COARSE_DIRT)
+            || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM) || state.is(Blocks.GRAVEL)
+            || state.is(Blocks.SAND) || state.is(Blocks.RED_SAND) || state.is(Blocks.ANDESITE) || state.is(Blocks.DIORITE)
+            || state.is(Blocks.GRANITE) || state.is(Blocks.DEEPSLATE) || state.is(Blocks.TUFF) || state.is(Blocks.CLAY)
+            || state.is(Blocks.MUD) || state.is(Blocks.SNOW_BLOCK);
     }
     private static void validatePosition(ServerPlayer player, BlockPos pos) {
         var level = player.level();
@@ -102,7 +165,11 @@ public final class RoadEditor {
         if (s.preview.isEmpty() || player.level().getGameTime() > s.previewUntil || !player.level().dimension().equals(s.dimension)) {
             s.invalidate(); throw new IllegalArgumentException("Nejprve zobraz aktuální náhled příkazem /road preview.");
         }
-        var changes = changes(player, s.preview, s.settings);
+        for(var entry:s.observed.entrySet()) {
+            validatePosition(player,entry.getKey());
+            if(!player.level().getBlockState(entry.getKey()).equals(entry.getValue())) {s.invalidate();throw new IllegalArgumentException("Svět se od náhledu změnil. Zopakuj /road preview.");}
+        }
+        var changes = changes(player, s.preview, s.settings, s.options, new HashMap<>());
         if (changes.isEmpty()) throw new IllegalArgumentException("Silnice už odpovídá náhledu; není co stavět.");
         active = new Job(player, s, changes, false); s.invalidate();
         message(player, "Stavím " + changes.size() + " změn, po 512 blocích za tick.");
@@ -158,9 +225,10 @@ public final class RoadEditor {
                     int color = switch (c.surface()) {
                         case ASPHALT -> 0x777777; case WHITE -> 0xffffff; case YELLOW -> 0xffdd33;
                         case CURB -> 0xff9944; case SIDEWALK -> 0x44bbff; case SHOULDER -> 0x99bb55; case DRAIN -> 0x444466;
+                        case CROSSWALK, STOP, ARROW -> 0xffffff; case ISLAND, MEDIAN -> 0x55cc66;
                     };
                     player.level().sendParticles(player, new DustParticleOptions(color, 1.0f), true, false,
-                        p.x() + 0.5, p.y() + 1.08, p.z() + 0.5, 1, 0, 0, 0, 0);
+                        p.x() + 0.5, p.y() + 1.08+(c.raised()?1:0), p.z() + 0.5, 1, 0, 0, 0, 0);
                 }
             }
             SESSIONS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null && (active == null || !active.player.getUUID().equals(id)));

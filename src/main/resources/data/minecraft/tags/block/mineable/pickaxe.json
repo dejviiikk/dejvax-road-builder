@@ -4,15 +4,26 @@
     "dejvax_road_builder:asphalt_dark",
     "dejvax_road_builder:white_marking_dark",
     "dejvax_road_builder:yellow_marking_dark",
+    "dejvax_road_builder:crosswalk_dark",
+    "dejvax_road_builder:stop_line_dark",
+    "dejvax_road_builder:turn_arrow_dark",
     "dejvax_road_builder:asphalt_standard",
     "dejvax_road_builder:white_marking_standard",
     "dejvax_road_builder:yellow_marking_standard",
+    "dejvax_road_builder:crosswalk_standard",
+    "dejvax_road_builder:stop_line_standard",
+    "dejvax_road_builder:turn_arrow_standard",
     "dejvax_road_builder:asphalt_light",
     "dejvax_road_builder:white_marking_light",
     "dejvax_road_builder:yellow_marking_light",
+    "dejvax_road_builder:crosswalk_light",
+    "dejvax_road_builder:stop_line_light",
+    "dejvax_road_builder:turn_arrow_light",
     "dejvax_road_builder:curb",
     "dejvax_road_builder:sidewalk_tiles",
     "dejvax_road_builder:shoulder",
-    "dejvax_road_builder:storm_drain"
+    "dejvax_road_builder:storm_drain",
+    "dejvax_road_builder:traffic_island",
+    "dejvax_road_builder:median_strip"
   ]
 }

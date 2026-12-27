@@ -3,7 +3,7 @@
   "id": "dejvax_road_builder",
   "version": "${version}",
   "name": "Dejvax Road Builder",
-  "description": "Automatic Road Construction — straight roads and simple polyline streets. 0.1.0 ALPHA.",
+  "description": "Advanced Roads and Intersections — curves, hills, unified junctions and roundabouts. 0.2.0 ALPHA.",
   "authors": ["Dejvax"],
   "license": "All-Rights-Reserved",
   "environment": "*",
