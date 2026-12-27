@@ -29,20 +29,40 @@ def generate():
     names = {}
     cz = {}
     for shade, value, label, czech in [('dark', 43, 'Dark', 'Tmavý'), ('standard', 66, 'Standard', 'Běžný'), ('light', 98, 'Light', 'Světlý')]:
-        for prefix, english, local in [('asphalt', 'Asphalt', 'asfalt'), ('white_marking', 'White Road Marking', 'bílé značení'), ('yellow_marking', 'Yellow Road Marking', 'žluté značení')]:
+        for prefix, english, local in [('asphalt', 'Asphalt', 'asfalt'), ('white_marking', 'White Road Marking', 'bílé značení'), ('yellow_marking', 'Yellow Road Marking', 'žluté značení'),
+                                       ('crosswalk', 'Pedestrian Crossing', 'přechod pro chodce'), ('stop_line', 'Stop Line', 'stopčára'), ('turn_arrow', 'Turn Lane Arrow', 'odbočovací šipka')]:
             name = prefix + '_' + shade
             names[name] = f'{label} {english}'
             cz[name] = f'{czech} {local}'
             rng = random.Random(26)
             pixels = [[(max(0, min(255, value + rng.randint(-7, 7))),) * 3 + (255,) for _ in range(16)] for _ in range(16)]
-            if prefix != 'asphalt':
+            if prefix in ('white_marking', 'yellow_marking'):
                 color = (240, 238, 222, 255) if prefix == 'white_marking' else (247, 191, 39, 255)
                 for z in range(16):
                     for x in range(6, 10):
                         pixels[z][x] = color
+            white = (240, 238, 222, 255)
+            if prefix == 'crosswalk':
+                for z in range(16):
+                    for x in range(16):
+                        if x % 8 < 4: pixels[z][x] = white
+            if prefix == 'stop_line':
+                for z in range(6, 11):
+                    for x in range(16): pixels[z][x] = white
+            if prefix == 'turn_arrow':
+                # Straight + left branch, pointing north in the unrotated model.
+                for z in range(2, 15):
+                    for x in range(7, 10): pixels[z][x] = white
+                for z in range(2, 6):
+                    for x in range(8 - (z - 2), 9 + (z - 2)): pixels[z][x] = white
+                for z in range(8, 11):
+                    for x in range(2, 9): pixels[z][x] = white
+                for z in range(6, 13):
+                    for x in range(2, 3 + max(0, 3-abs(z-9))): pixels[z][x] = white
             png(f'assets/{MOD}/textures/block/{name}.png', pixels)
     extras = {'curb': ('Curb', 'Obrubník', 177), 'sidewalk_tiles': ('Sidewalk Tiles', 'Chodníkové dlaždice', 158),
-              'shoulder': ('Road Shoulder', 'Krajnice', 115), 'storm_drain': ('Storm Drain', 'Silniční vpusť', 62)}
+              'shoulder': ('Road Shoulder', 'Krajnice', 115), 'storm_drain': ('Storm Drain', 'Silniční vpusť', 62),
+              'traffic_island': ('Traffic Island', 'Dopravní ostrůvek', 110), 'median_strip': ('Median Strip', 'Dělicí pás', 95)}
     for name, (english, local, value) in extras.items():
         names[name] = english
         cz[name] = local
@@ -56,21 +76,29 @@ def generate():
                 if name == 'curb' and (x in (0, 15) or z in (0, 15)): v -= 28
                 if name == 'storm_drain':
                     v = 24 if 2 <= x <= 13 and 2 <= z <= 13 and x % 3 != 0 else 96
-                row.append((v, v, v, 255))
+                color = (v, v, v, 255)
+                if name in ('traffic_island', 'median_strip'):
+                    color = (v - 35, v + 18, v - 38, 255) if 1 < x < 14 and 1 < z < 14 else (175, 177, 174, 255)
+                row.append(color)
             pixels.append(row)
         png(f'assets/{MOD}/textures/block/{name}.png', pixels)
     for name in names:
         model = f'{MOD}:block/{name}'
-        marked = 'marking' in name
+        marked = 'marking' in name or name.startswith(('crosswalk_', 'stop_line_'))
+        arrow = name.startswith('turn_arrow_')
         variants = {'': {'model': model}}
         if marked:
             variants = {'axis=x': {'model': model, 'y': 90}, 'axis=z': {'model': model}, 'axis=y': {'model': model}}
+        if arrow:
+            variants = {f'facing={face}': {'model': model, 'y': angle} for face, angle in [('north', 0), ('east', 90), ('south', 180), ('west', 270)]}
         write_json(f'assets/{MOD}/blockstates/{name}.json', {'variants': variants})
         texture = f'{MOD}:block/{name}'
         data = {'parent': 'minecraft:block/cube_all', 'textures': {'all': texture}}
-        if marked:
+        if marked or arrow:
             asphalt = f'{MOD}:block/asphalt_' + name.rsplit('_', 1)[1]
             data = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': asphalt, 'bottom': asphalt, 'top': texture}}
+        if name in ('traffic_island', 'median_strip'):
+            data = {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': f'{MOD}:block/curb', 'bottom': f'{MOD}:block/curb', 'top': texture}}
         write_json(f'assets/{MOD}/models/block/{name}.json', data)
         write_json(f'assets/{MOD}/items/{name}.json', {'model': {'type': 'minecraft:model', 'model': model}})
         write_json(f'data/{MOD}/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{MOD}:{name}'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})

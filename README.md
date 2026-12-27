@@ -1,16 +1,35 @@
-# Dejvax Road Builder — 0.1.0 ALPHA
+# Dejvax Road Builder — 0.2.0 ALPHA
 
-**Automatic Road Construction · Minecraft Java 26.3 · Fabric**
+**Advanced Roads and Intersections · Minecraft Java 26.3 · Fabric**
 
-Vyber povrchový blok začátku a konce, nastav parametry, zkontroluj náhled a potvrď
-stavbu. Další vybrané body vytvoří jednoduchou lomenou trasu. Mod je určený pro
-stavitele map v Creative režimu. Editor vyžaduje oprávnění operátora úrovně 2.
+Silniční editor pro rovné i zaoblené trasy, kopce, změny šířky a sjednocené
+křižovatky. Vyber body, nastav parametry, zobraz náhled a potvrď stavbu.
+Určeno pro stavitele map v Creative režimu s oprávněním operátora úrovně 2.
+
+## Novinky 0.2.0
+
+- Plynulé zaoblení lomů pomocí vzorkované Bézierovy křivky.
+- Výškový profil podle bodů nebo zadaného procentního sklonu; kontrola maxima.
+- T a X křižovatky s automatickými nebo vlastními rameny.
+- Kruhové objezdy se souvislou vozovkou a zvýšeným středovým ostrůvkem.
+- Automatické přechody, stopčáry na příjezdové polovině a odbočovací pruhy
+  s rozšířením příjezdu a šipkou pro jízdu rovně/odbočení vlevo.
+- Volitelné zvýšené dopravní ostrůvky a dělicí pásy.
+- Plynulé rozšíření nebo zúžení vozovky mezi počáteční a koncovou šířkou.
+- Sjednocení až osmi tras v jedné stavební operaci a napojení na existující
+  rovné komunikace z bloků tohoto modu, včetně cest z 0.1.0.
+- Ohraničené doplnění podloží a volitelné odstranění přírodní zeminy nad vozovkou.
+
+**Křižovatka se počítá jako společná plocha všech ramen.** Obruby a chodníky
+vznikají až podél vnější hranice sloučené vozovky. Dělicí čáry, pásy a ostrůvky
+se ukončují před konfliktní plochou; přes střed není přetažené značení druhé
+silnice. Náhled i stavba používají stejný výpočet. Provoz se předpokládá vpravo.
 
 ## Instalace
 
 1. Nainstaluj Minecraft Java **26.3** a **Fabric Loader 0.20.1 nebo novější**.
 2. Do složky `mods` vlož **Fabric API 0.170.0+26.3** a
-   `dejvax-road-builder-0.1.0-alpha.jar` z tohoto projektu.
+   `dejvax-road-builder-0.2.0-alpha.jar` z tohoto projektu.
 3. Použij **Java 25 nebo novější**. Na multiplayeru musí být mod i Fabric API
    na serveru a všech připojených klientech.
 4. Otevři Creative svět s povolenými příkazy; na serveru potřebuješ OP úrovně 2.
@@ -24,7 +43,7 @@ obsahuje zdrojové kódy a do hry nepatří.
 2. Klikni na **Nástroj** nebo použij `/road tool`.
 3. S nástrojem v ruce klikni pravým tlačítkem na **povrchový blok** začátku a
    potom konce silnice. Povrch vozovky nahradí právě tuto vrstvu bloků.
-4. Pro lomenou trasu přidej další body ve stejné výšce. **Shift + pravé kliknutí**
+4. Pro další lomy nebo výšky přidej další body. **Shift + pravé kliknutí**
    na blok otevře editor bez přidání bodu.
 5. Vyber předvolbu a uprav šířku, pruhy, chodníky, asfalt a barvu značení.
 6. Klikni na **NÁHLED**. Barevné částice zobrazí vzorky budoucího povrchu po dobu
@@ -33,8 +52,8 @@ obsahuje zdrojové kódy a do hry nepatří.
 8. **Vrátit stavbu** obnoví poslední provedené změny z aktuální herní relace.
    Bloky, které mezitím někdo změnil, přeskočí.
 
-Po změně nastavení nebo bodů je nutné náhled zopakovat. Pokud se před stavbou
-změní svět, mod kontroly zopakuje. V jeden okamžik probíhá na serveru jedna
+Po změně nastavení nebo bodů je nutné náhled zopakovat. Pokud se mezi náhledem
+a potvrzením změní pozorovaný blok, mod vyžádá nový náhled. V jeden okamžik probíhá na serveru jedna
 stavební nebo vratná operace.
 
 ## Obsah
@@ -42,7 +61,8 @@ stavební nebo vratná operace.
 - 3 odstíny asfaltu: tmavý, běžný a světlý.
 - Bílé a žluté směrové značení pro každý odstín asfaltu — dalších 6 bloků.
 - Obrubník, chodníkové dlaždice, krajnice a silniční vpusť.
-- Celkem **13 stavebních bloků a nástroj Silniční editor**.
+- Nově 3 přechody, 3 stopčáry a 3 směrové šipky pro jednotlivé asfalty,
+  dopravní ostrůvek a dělicí pás: **24 stavebních bloků a nástroj Silniční editor**.
 - Bílé nebo žluté přerušované dělení jízdních pruhů; volba vypnutí značení.
 - Silniční vpusti po 16 blocích u komunikací s chodníky.
 - České a anglické názvy předmětů. Editor a jeho zprávy jsou v češtině.
@@ -71,7 +91,12 @@ má značení vypnuté. Jednosměrnost je stavební předvolba, nevynucuje směr
 | `/road tool` | Vydá výběrový nástroj |
 | `/road point <x> <y> <z>` | Přidá bod; podporuje také relativní souřadnice |
 | `/road back` | Odebere poslední bod |
-| `/road clear` | Vymaže trasu; zachová nastavení a dostupné vrácení stavby |
+| `/road clear` | Vymaže všechny body, uložené trasy a napojení; zachová nastavení a vrácení stavby |
+| `/road new` | Vymaže jen rozpracované body; zachová uložené trasy a napojení |
+| `/road stage` | Uloží rozpracovanou trasu s jejím nastavením do společné sítě a vyprázdní body |
+| `/road unstage` | Odebere poslední uloženou trasu |
+| `/road attach <x> <y> <z>` | Připojí existující rovnou cestu v okolí vybraného povrchového bloku |
+| `/road detach` | Vymaže všechna napojení na existující cesty |
 | `/road preset <typ>` | Použije jednu z pěti předvoleb |
 | `/road width <3–21>` | Šířka vozovky v blocích |
 | `/road lanes <1–4>` | Počet pruhů; každý potřebuje nejméně 2 bloky |
@@ -82,18 +107,123 @@ má značení vypnuté. Jednosměrnost je stavební předvolba, nevynucuje směr
 | `/road build` | Potvrzení aktuálního náhledu |
 | `/road undo` | Vrácení poslední stavby v této relaci |
 
+| Pokročilé nastavení | Význam |
+| --- | --- |
+| `/road mode <road/t/x/roundabout>` | Režim trasy, T, X nebo kruháče |
+| `/road curve <0–32>` | Délka zaoblení u kontrolního bodu; 0 = ostrý lom, výchozí 8 |
+| `/road max_grade <1–50>` | Maximální podélný sklon v procentech; výchozí 25 |
+| `/road slope <-50–50>` | Vynucený sklon od prvního bodu, v mezích maxima; 0 = výšky podle bodů |
+| `/road end_width <0/3–21>` | Koncová šířka vozovky; 0 = počáteční šířka |
+| `/road crossings <on/off>` | Automatické přechody na ramenech; výchozí on |
+| `/road turn_lanes <on/off>` | Rozšířené příjezdy s přidaným pruhem a šipkou; výchozí off |
+| `/road islands <on/off>` | Zvýšené ostrůvky na příjezdech; výchozí off |
+| `/road median <0–3>` | Šířka zvýšeného dělicího pásu uvnitř vozovky; výchozí 0 |
+| `/road radius <8–40>` | Poloměr osy kruhového objezdu; výchozí 14 |
+| `/road earthworks <on/off>` | Odstranění přírodních bloků do průjezdné výšky; výchozí off |
+| `/road foundation <0–16>` | Maximální hloubka doplnění podloží; výchozí 8, 0 vypne doplňování |
+
+Pokročilé volby jsou také klikací v `/road`. Číselná volba připraví příkaz do
+chatu pro dopsání hodnoty. Předvolby typu `city` mění základní materiál a rozměry,
+pokročilé nastavení zachovávají. U dělicího pásu musí po odečtení jeho šířky
+zůstat nejméně dva bloky na každý pruh.
+
+## Příklady
+
+### Zaoblená trasa a kopec
+
+V režimu `road` vyber začátek, směrové body a konec. Zaoblení zkracuje lom
+uvnitř jeho rohu: křivka nemusí procházet přesně prostředním bodem. Velikost
+zaoblení se omezí na 40 % sousedních úseků, aby se sousední zatáčky nepřekrývaly.
+
+```text
+/road clear
+/road mode road
+/road curve 16
+/road point 0 64 0
+/road point 40 68 0
+/road point 40 72 40
+/road end_width 13
+/road preview
+/road build
+```
+
+Při `/road slope 10` se výška od prvního bodu zvedá o 10 bloků na 100 bloků
+vodorovné délky; výšky dalších bodů se pak nepoužijí. Záporná hodnota znamená
+klesání. `/road slope 0` znovu zapne interpolaci výšek vybraných bodů.
+Výšky povrchu se zaokrouhlují na celé bloky; nejde o vlastní šikmé bloky.
+
+### T, X a kruhový objezd
+
+Nejprve vyber **střed**, potom **směr a délku prvního ramene**. Ze dvou bodů
+se automaticky vytvoří kolmá ramena stejné délky. T má ramena ve směru druhého
+bodu, proti němu a po otočení do směru +90° v souřadnicích X/Z. X a kruháč mají
+čtyři ramena. Alternativně zadej střed a všechny 3 konce T, 4 konce X nebo
+3–4 konce kruháče; vlastní ramena musí svírat nejméně 45°.
+
+```text
+/road clear
+/road mode x
+/road slope 0
+/road end_width 0
+/road point 0 64 0
+/road point 40 64 0
+/road crossings on
+/road turn_lanes on
+/road islands on
+/road preview
+/road build
+```
+
+Pro kruháč použij `/road mode roundabout` a `/road radius 14`. Rameno musí být
+dost dlouhé pro prstenec, přechod a příjezd. Editor sdělí požadovanou minimální
+délku. Všechna ramena explicitní křižovatky jsou v jedné výšce. Svažující se
+příjezdy vyřeš navazující samostatnou trasou.
+
+### Sjednocená síť a napojení na starší cestu
+
+Pro více tras vyber první, nastav její parametry a použij `/road stage`.
+Pak vyber a nastav další trasu. Náhled zobrazuje celou síť; křížení a napojení
+ve stejné výšce se přepočítají společně. Lze použít i pouze uložené trasy bez
+rozpracovaných bodů. `/road unstage` odebere poslední uloženou trasu.
+
+U již postavené cesty použij `/road attach x y z` na její rovný asfaltový úsek.
+Editor změří šířku, chodníky, odstín, počet pruhů ze značení a fázi přerušované
+čáry; vypíše souřadnice středu. Tento střed přidej do nové trasy a vyber její
+druhý konec. Nová stavba přepočítá i okolí napojení na starší silnici a odstraní
+tam původní příčnou obrubu i pokračování středové čáry. Za přepočítaným úsekem
+zůstává starší cesta otevřená, se stejnou šířkou a rytmem značení.
+
+Import v ALPHA rozpoznává rovné, vodorovné úseky **z bloků Dejvax Road Builder**
+bez sousední křižovatky, přechodu, dělicího pásu nebo měnící se šířky. Vyžaduje
+zhruba 20–31 bloků rovné cesty na každou stranu vybraného bodu (podle šířky
+a odbočovacích pruhů). Nejednoznačné nebo nesouměrné napojení odmítne.
+Bez dělicích čar se předpokládá jeden pruh. Automatické rozpoznání libovolné
+vanilkové pěšiny nebo cizího silničního modu není součástí tohoto vydání.
+
 ## Rozsah ALPHA a práce se světem
 
-- Rovné úseky a jednoduché lomené trasy: **2–16 bodů**, celková délka nejvýše
-  **512 bloků**, nejvýše **40 000 povrchových bloků**.
-- Všechny body musí být ve stejné výšce a dimenzi. Zatáčky jsou blokové,
-  bez oblouků nebo automatických křižovatek. Diagonální silnice mají přirozeně
-  schodovitý okraj a značení se orientuje podle převládající osy segmentu.
+- **2–16 bodů** na trasu, až **8 tras** v jedné operaci, nejvýše **512 bloků**
+  na samostatnou trasu, **256 bloků** na rameno explicitní křižovatky a
+  **1536 bloků** celkové délky sítě. Limit **40 000 povrchových sloupců**
+  a **200 000 změn** včetně podloží a úprav průjezdné výšky.
+- Trasy musí být ve stejné dimenzi. Křížení v různých výškách mod odmítne;
+  mosty a mimoúrovňové křižovatky nejsou podporovány. Automatická křížení
+  vyžadují úhel alespoň 30°; pro souběžné spojování použij jednu trasu se změnou
+  šířky. Diagonální i zaoblené
+  silnice mají blokový okraj; textury značení se orientují podle převládající
+  osy. Změna šířky a výšky je kvantovaná na Minecraft bloky.
 - Mod nahrazuje povrchovou vrstvu v celé šířce. **Běžné bloky v této vrstvě
   mohou být nahrazeny**, proto náhled kontroluj a pracuj s kopií důležité mapy.
-- Nad povrchem kontroluje 3 bloky průjezdné výšky. Odstraní jen nahraditelné
-  rostliny, pevné překážky odmítne. Neprovádí zemní práce, tunely, mosty,
-  výškové přechody ani doplnění podloží.
+- Nad povrchem kontroluje 3 bloky průjezdné výšky, nad zvýšenými ostrůvky ještě
+  o blok výše. Bez zemních prací odstraní jen nahraditelné rostliny. Zapnuté
+  zemní práce dovolí odstranit kámen, zeminu, písek, štěrk a další explicitně
+  povolené přírodní bloky, nikoli libovolné stavby. Nejde o rozsáhlý výkop kopce:
+  vyšší překážka zůstane důvodem pro odmítnutí trasy.
+- Podloží doplňuje kamenem pouze do prázdného nebo nahraditelného prostoru,
+  až k pevnému podkladu v nastaveném limitu. Kapaliny nebo nepodepřenou vyšší
+  vozovku odmítne. Zemní práce a hloubka podloží se používají pro celou aktuální
+  operaci podle nastavení zobrazeného při náhledu; geometrie uložených tras
+  si zachovává vlastní materiály, rozměry a ostatní pokročilé parametry.
 - Nezasahuje do nenačtených chunků, za hranice světa, do kapalin, nezničitelných
   bloků a bloků s daty (například truhly). Respektuje vestavěnou ochranu spawnu
   a `mayInteract`. Integrace s claim/protection mody není součástí ALPHA.
@@ -120,7 +250,8 @@ použij pomocný skript:
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 ```
 
-`build` spustí JUnit testy geometrie i integrační Fabric GameTests v odděleném
+`build` spustí **53 JUnit testů** geometrie i **3 vlastní integrační Fabric
+GameTests a interní kontrolní test Fabricu** v odděleném
 testovacím světě. Konfigurace testovacího serveru přijímá Minecraft EULA
 (`eula = true`). Testovací mod se nepřibaluje do distribučního JARu.
 
@@ -130,7 +261,15 @@ python scripts/verify_assets.py
 ```
 
 První skript reprodukovatelně vytváří originální pixelové textury a JSON
-definice; druhý ověří jejich vazby a obsah distribučního JARu. Žádné herní
+definice; druhý ověří jejich vazby a obsah distribučního JARu. Testy ověřují také
+skutečnou stavbu a vrácení křižovatky, svahu s podložím a zemními pracemi,
+napojení na existující cestu i kruháče. Geometrické testy exportují půdorysy do
+`build/geometry`. Volitelný vývojový skript `python scripts/render_geometry.py`
+z nich pomocí Pillow vytvoří kontrolní obrázek; není součástí runtime závislostí
+modu ani screenshotem grafického klienta.
+
+Grafický klient nebyl při ověření této verze spuštěn. Ověření renderu ve hře
+tedy není součástí uvedených výsledků. Žádné herní
 soubory, světy ani závislosti se neukládají do Gitu. Projekt nemá GitHub Actions.
 
 ## Distribuce

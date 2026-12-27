@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "dejvax_road_builder:block/crosswalk_standard",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "dejvax_road_builder:block/crosswalk_standard"
+    },
+    "axis=y": {
+      "model": "dejvax_road_builder:block/crosswalk_standard"
+    }
+  }
+}
