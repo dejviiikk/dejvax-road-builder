@@ -17,11 +17,11 @@ public final class RoadCommands {
     @FunctionalInterface interface Action { void run(ServerPlayer player); }
     static int execute(CommandContext<CommandSourceStack> context, Action action) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        try { RoadEditor.requireBuilder(player); action.run(player); return 1; }
+        try { RoadEditor.requirePlanner(player); action.run(player); return 1; }
         catch (IllegalArgumentException e) { context.getSource().sendFailure(Component.literal(e.getMessage())); return 0; }
     }
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root = literal("road").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        var root = literal("road")
             .executes(c -> execute(c, RoadCommands::panel))
             .then(literal("tool").executes(c -> execute(c, p -> {
                 if (!p.getInventory().add(new ItemStack(RoadBlocks.TOOL))) throw new IllegalArgumentException("Uvolni místo v inventáři.");
@@ -95,7 +95,11 @@ public final class RoadCommands {
     }
     public static void panel(ServerPlayer p) {
         var s = RoadEditor.session(p); var o = s.settings;
-        RoadEditor.message(p, "Dejvax Road Builder • 0.2.0 ALPHA • " + s.points.size() + "/16 bodů • "+s.staged.size()+" tras + "+s.attachments.size()+" napojení");
+        RoadEditor.message(p, "Road Builder • 0.3.0 BETA • Ruční výstavba • " + s.points.size() + "/16 bodů • "+s.staged.size()+" tras + "+s.attachments.size()+" napojení");
+        p.sendSystemMessage(button("ULOŽIT RUČNÍ PROJEKT","/road project create ",true).append(button("Projekty","/road project list",false))
+            .append(button("Materiály","/road project materials",false)).append(button("Postup","/road project status",false)).append(button("Krytí náhledu","/road project opacity ",true)));
+        p.sendSystemMessage(button("Vanilla asfalt","/road palette asphalt minecraft:gray_concrete",false).append(button("Vanilla obruby","/road palette curb minecraft:smooth_stone",false))
+            .append(button("Vanilla chodník","/road palette sidewalk minecraft:stone_bricks",false)).append(button("Výchozí paleta","/road palette reset",false)));
         var advanced=s.options;
         p.sendSystemMessage(Component.literal("Režim: "+advanced.mode()+" ").append(button("Trasa","/road mode road",false)).append(button("T","/road mode t",false))
             .append(button("X","/road mode x",false)).append(button("Kruháč","/road mode roundabout",false)));
@@ -112,7 +116,7 @@ public final class RoadCommands {
         p.sendSystemMessage(Component.literal("Asfalt: " + o.material() + " ").append(button("Tmavý", "/road material dark", false)).append(button("Běžný", "/road material standard", false)).append(button("Světlý", "/road material light", false)));
         p.sendSystemMessage(Component.literal("Značení: " + o.marking() + " ").append(button("Bílé", "/road marking white", false)).append(button("Žluté", "/road marking yellow", false)).append(button("Bez", "/road marking none", false)));
         p.sendSystemMessage(button("Nástroj", "/road tool", false).append(button("Zpět bod", "/road back", false)).append(button("Vymazat", "/road clear", false))
-            .append(button("NÁHLED", "/road preview", false)).append(button("POSTAVIT", "/road build", false)).append(button("Vrátit stavbu", "/road undo", false)));
+            .append(button("Auto náhled (Creative OP)", "/road preview", false)).append(button("Auto postavit (Creative OP)", "/road build", false)).append(button("Vrátit auto stavbu", "/road undo", false)));
         p.sendSystemMessage(button("Přidat trasu do sítě","/road stage",false).append(button("Odebrat trasu","/road unstage",false))
             .append(button("Nové body","/road new",false)).append(button("Připojit cestu","/road attach ",true)).append(button("Odpojit cesty","/road detach",false)));
         RoadEditor.message(p,"Trasa: body ve směru jízdy; sklon 0 sleduje jejich výšky. Křižovatka: nejprve střed, pak směr/délka automatických ramen, nebo všechny konce ramen.");

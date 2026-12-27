@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 BETA — 2026-12-27
+
+Manual Construction Mode.
+
+- Hlavní postup je ruční stavba podle uložené prostorové šablony; dostupná i v Survival bez OP.
+- Trvalé modely chybějících bloků, krytí 5–90 %, diagnostika chybných stavů a překážek.
+- HUD se zaměřeným blokem, průběžný souhrn dokončení a dokončené úseky 16×16 sloupců.
+- Vanilla a modová paleta materiálů; úplný soupis celkových a zbývajících blokových pozic.
+- Více vlastních projektů, výběr/viditelnost/krytí uložené ve světě a automatická synchronizace.
+- Verzionovaný soubor projektů s limity a zachováním poškozeného nebo neznámého vstupu.
+- Klientské renderování oddělené od serverové části; stránkovaná synchronizace a dávkové počítání.
+- Původní geometrie a bloky zachované; automatická stavba zůstává Creative + OP volbou.
+
 ## 0.2.0 ALPHA — 2026-12-27
 
 Advanced Roads and Intersections.
