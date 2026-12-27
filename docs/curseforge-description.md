@@ -1,72 +1,34 @@
-# Road Builder — 0.3.0 BETA
+# Dejvax Road Builder 0.4.0 BETA — Road Building Studio
 
-**Manual Construction Mode**
+Navrhuj silnice ve světě Minecraftu a stav je ručně podle průhledné prostorové
+šablony. Vlastní Road Design Tool otevírá grafické menu všech rozpracovaných silnic.
 
-Vyber body, nastav silnici a ulož stavební projekt. Trvalý prostorový náhled
-ukáže potřebné bloky a ty je ručně postavíš. Funguje i v Survival bez OP.
+- Označení začátku, konce a průjezdních bodů přímo ve světě.
+- Nastavení šířky vozovky, pruhů, chodníků a obrubníků přes GUI.
+- Výběr materiálů z vyhledávatelného seznamu ikon vanilla a modových bloků.
+- Zatáčky, stoupání, T/X křižovatky a kruhové objezdy se sjednoceným značením.
+- Přepínání celého plánu, chybějících a chybných bloků; nastavení krytí.
+- Materiálový soupis, postup výstavby a informace o zaměřeném bloku.
+- Přejmenování, úprava, pozastavení a odstranění uložených plánů.
+- Zachování všech uložených plánů 0.3.0; záloha při převodu formátu.
+- 24 vlastních silničních bloků a možnost použití běžných Minecraft materiálů.
 
-## Ruční výstavba
+Silnice se **nestaví automaticky**. Mod ukáže přesně, kam jaký blok položit,
+a hráč staví běžným způsobem. Funguje v Survival bez OP.
 
-- Skutečné průhledné modely asfaltu, obrub, chodníků a značení bez expirace.
-- Vanilla i Road Builder paleta materiálů a úplný materiálový soupis.
-- Informace o zaměřeném bloku, požadovaném stavu a aktuálním dokončení.
-- Oranžové chyby a červené překážky; správně položený blok z náhledu zmizí.
-- Počítání dokončených požadavků a dokončených úseků, krytí 5–90 %.
-- Více současných projektů, ukládání po vypnutí hry a obnovení při připojení.
+Vyžaduje Minecraft Java **26.3**, **Java 25+**, **Fabric Loader 0.20.1+**
+a **Fabric API 0.170.0+26.3** na klientu i serveru.
 
-Začni `/road project create Moje silnice` po výběru bodů v editoru `/road`.
-Náhled zobrazuje každý potřebný blok v načtené oblasti do 64 bloků od kamery.
+Nástroj vyrob z jednoho železného ingotu nad dvěma tyčkami. Pravé tlačítko
+otevře Studio. Zvol Nový plán, označ body, nastav rozměry a ulož šablonu.
+Starší plány zachovávají přesné pozice; původní body trasy nebyly ukládány,
+proto lze upravit jejich materiály, ale pro změnu trasy je potřeba nový plán.
 
-## Pokročilé komunikace a křižovatky
+BETA: nejvýše 16 plánů na hráče, náhled do 64 bloků, tvorba v načtených chunkech.
+Upravovaný návrh před odchodem ulož. Počet materiálů udává blokové pozice.
 
-- Plynulé zatáčky s nastavitelnou délkou zaoblení.
-- Silnice do kopce, volitelný procentní sklon a kontrola maximálního sklonu.
-- Křižovatky T a X, kruhové objezdy, automatické přechody a stopčáry.
-- Odbočovací pruhy se šipkami, zvýšené ostrůvky a dělicí pásy.
-- Postupné rozšiřování a zužování vozovky.
-- Sjednocená geometrie až osmi tras v jedné operaci.
-- Napojení na rozpoznané rovné cesty z bloků tohoto modu, včetně předchozí verze.
-- Automatická návaznost čar, chodníků a obrubníků v přepočítaném napojení.
+Veřejný zdrojový kód a stažení:
+https://github.com/dejviiikk/dejvax-road-builder
 
-Křižovatka vytváří společnou vozovku všech ramen. Chodníky a obruby se odvozují
-z její vnější hranice a značení se ukončuje před konfliktní plochou.
-
-## Nové stavební bloky
-
-- Tři odstíny asfaltu.
-- Bílé a žluté vodorovné značení v každém odstínu asfaltu.
-- Obrubníky a chodníkové dlaždice.
-- Krajnice a silniční vpusti.
-- Přechody, stopčáry a směrové šipky ve všech třech odstínech asfaltu.
-- Dopravní ostrůvek a dělicí pás — celkem 24 stavebních bloků.
-
-## Silniční editor
-
-- Výběrový nástroj pro označení začátku, konce a lomových bodů.
-- Klikací nastavení v chatu příkazem `/road`.
-- Nastavitelná šířka vozovky, počet jízdních pruhů a šířka chodníků.
-- Výběr odstínu asfaltu a barvy značení.
-- Barevný částicový náhled před postavením a potvrzení stavby.
-- Vrácení poslední stavby v aktuální herní relaci.
-
-## Typy komunikací
-
-- Úzká vesnická silnice.
-- Městská jednosměrka.
-- Běžná městská komunikace.
-- Dvouproudá silnice.
-- Obytná ulice.
-
-Geometrie nadále podporuje rovné, zaoblené a svažující se trasy. Explicitní
-křižovatky a kruháče jsou v jedné výšce; provoz se předpokládá vpravo.
-Ruční šablona svět nemění; materiály získáváš a bloky pokládáš sám.
-Volitelná automatická stavba vyžaduje Creative a OP úrovně 2; nahrazuje
-povrchovou vrstvu, doplňuje podloží a nabízí omezené zemní práce.
-Výšky a zatáčky jsou kvantované na běžné Minecraft bloky.
-Nejsou podporovány mosty, mimoúrovňová křížení ani integrace s claim mody. Před stavbou zkontroluj
-náhled; u důležitých světů si zachovej zálohu.
-
-**Požadavky:** Minecraft Java 26.3, Java 25+, Fabric Loader 0.20.1+ a
-Fabric API 0.170.0+26.3. Mod i API nainstaluj na klienta a server.
-
-Tento soubor je připravený popis, nikoli potvrzení publikace na CurseForge.
+Tento soubor je připravený popis pro CurseForge; sám o sobě neznamená publikaci
+na CurseForge.

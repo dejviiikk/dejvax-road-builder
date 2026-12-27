@@ -53,7 +53,12 @@ public final class ManualConstruction {
         RoadEditor.message(player,"Paleta "+role+": "+BlockStateParser.serialize(state)+". Použije se při vytvoření dalšího projektu.");
     }
     public static void resetPalette(ServerPlayer player){PALETTES.remove(player.getUUID());}
+    public static Map<String,String> palette(ServerPlayer player){Map<String,String> result=new TreeMap<>();PALETTES.getOrDefault(player.getUUID(),Map.of()).forEach((k,v)->result.put(k,BlockStateParser.serialize(v)));return result;}
+    public static void restorePalette(ServerPlayer player,Map<String,String> palette){resetPalette(player);palette.forEach((k,v)->palette(player,k,state(v)));}
     public static void create(ServerPlayer player,String name){
+        save(player,name,null);
+    }
+    public static Blueprint save(ServerPlayer player,String name,Blueprint previous){
         RoadEditor.requirePlanner(player);
         var session=RoadEditor.session(player);var cells=RoadEditor.planNetwork(player,new HashMap<>());
         var palette=PALETTES.getOrDefault(player.getUUID(),Map.of());
@@ -75,11 +80,20 @@ public final class ManualConstruction {
             }
         }
         for(var e:entries.values())checkPosition(player,pos(e));
-        List<Blueprint.Entry> snapshot=entries.values().stream().map(e->new Blueprint.Entry(e.position(),e.state(),e.role(),BlockStateParser.serialize(player.level().getBlockState(pos(e))))).toList();
-        var project=new Blueprint(UUID.randomUUID(),player.getUUID(),name,player.level().dimension().identifier().toString(),40,true,snapshot);
-        write(()->store().add(project));sync(player);
+        Map<Blueprint.Position,String> originals=new HashMap<>();
+        if(previous!=null)for(var e:previous.entries())originals.put(e.position(),e.original());
+        List<Blueprint.Entry> snapshot=entries.values().stream().map(e->new Blueprint.Entry(e.position(),e.state(),e.role(),originals.getOrDefault(e.position(),BlockStateParser.serialize(player.level().getBlockState(pos(e)))))).toList();
+        var design=new Blueprint.Design(RoadEditor.routes(player,new HashMap<>()),palette(player),session.options.foundationDepth());
+        var project=new Blueprint(previous==null?UUID.randomUUID():previous.id(),player.getUUID(),name,player.level().dimension().identifier().toString(),previous==null?40:previous.opacity(),previous==null||previous.visible(),snapshot,design,previous!=null&&previous.paused(),previous==null?14:previous.viewMask());
+        write(()->{if(previous==null)store().add(project);else store().update(project);});changed(player,project.id());
         RoadEditor.message(player,"Uložen ruční projekt „"+name+"“: "+project.entries().size()+" požadavků. Šablona svět nemění; stav bloky běžným způsobem. /road project materials ukáže soupis.");
+        return project;
     }
+    public static void update(ServerPlayer player,Blueprint project){
+        if(!project.owner().equals(player.getUUID()))throw new IllegalArgumentException("Cizí projekt.");
+        write(()->store().update(project));changed(player,project.id());
+    }
+    public static void changed(ServerPlayer player,UUID id){MATERIALS.remove(id);SCANS.remove(player.getUUID());sync(player);}
     private static void add(Map<Blueprint.Position,Blueprint.Entry> entries,BlockPos pos,BlockState state,Blueprint.Role role){
         var key=new Blueprint.Position(pos.getX(),pos.getY(),pos.getZ());var entry=new Blueprint.Entry(key,BlockStateParser.serialize(state),role);
         var old=entries.putIfAbsent(key,entry);
@@ -123,10 +137,10 @@ public final class ManualConstruction {
         if(store==null || !ServerPlayNetworking.canSend(player,BlueprintPackets.Page.TYPE))return;
         var selected=store.selected(player.getUUID());UUID transfer=UUID.randomUUID();List<String> fragments=new ArrayList<>();
         for(var p:store.owned(player.getUUID())){
-            if(!p.visible())continue;
+            if(!p.visible()||p.paused())continue;
             for(int start=0;start<p.entries().size();start+=128){
                 var part=p.entries().subList(start,Math.min(start+128,p.entries().size()));
-                fragments.add(BlueprintPackets.JSON.toJson(new BlueprintPackets.Fragment(p.id(),p.owner(),p.name(),p.dimension(),p.opacity(),true,selected!=null&&selected.id().equals(p.id()),part)));
+                fragments.add(BlueprintPackets.JSON.toJson(new BlueprintPackets.Fragment(p.id(),p.owner(),p.name(),p.dimension(),p.opacity(),true,selected!=null&&selected.id().equals(p.id()),part,p.viewMask())));
             }
         }
         if(fragments.isEmpty())fragments.add("null");
@@ -144,7 +158,7 @@ public final class ManualConstruction {
             var queue=TRANSFERS.get(player.getUUID());
             for(int n=0;queue!=null&&!queue.isEmpty()&&n<4&&sendBudget>0;n++,sendBudget--)ServerPlayNetworking.send(player,queue.remove());
             if(queue!=null&&queue.isEmpty())TRANSFERS.remove(player.getUUID());
-            Blueprint project=store.selected(player.getUUID());if(project==null||!ServerPlayNetworking.canSend(player,BlueprintPackets.Progress.TYPE))continue;
+            Blueprint project=store.selected(player.getUUID());if(project==null||project.paused()||!ServerPlayNetworking.canSend(player,BlueprintPackets.Progress.TYPE))continue;
             Scan scan=SCANS.computeIfAbsent(player.getUUID(),id->new Scan(project));
             if(!scan.project.id().equals(project.id())){scan=new Scan(project);SCANS.put(player.getUUID(),scan);}
             if(scan.cursor==project.entries().size()){

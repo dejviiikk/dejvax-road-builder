@@ -14,19 +14,18 @@ public final class RoadBuilder implements ModInitializer {
     @Override public void onInitialize() {
         RoadBlocks.initialize();
         BlueprintPackets.register();
+        cz.dejvax.roadbuilder.studio.StudioPackets.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {RoadCommands.register(dispatcher);ManualCommands.register(dispatcher,registry);});
-        ServerTickEvents.END_SERVER_TICK.register(RoadEditor::tick);
         ServerTickEvents.END_SERVER_TICK.register(ManualConstruction::tick);
         ServerLifecycleEvents.SERVER_STARTED.register(ManualConstruction::start);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {RoadEditor.reset();ManualConstruction.reset();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {RoadEditor.reset();ManualConstruction.reset();cz.dejvax.roadbuilder.studio.StudioService.reset();});
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->ManualConstruction.sync(handler.player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->ManualConstruction.disconnected(handler.player.getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{ManualConstruction.disconnected(handler.player.getUUID());cz.dejvax.roadbuilder.studio.StudioService.disconnected(handler.player.getUUID());});
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!player.getItemInHand(hand).is(RoadBlocks.TOOL)) return InteractionResult.PASS;
             if (player instanceof ServerPlayer serverPlayer) {
                 try {
-                    if (player.isShiftKeyDown()) { RoadEditor.requirePlanner(serverPlayer); RoadCommands.panel(serverPlayer); }
-                    else RoadEditor.addPoint(serverPlayer, hit.getBlockPos());
+                    cz.dejvax.roadbuilder.studio.StudioService.click(serverPlayer,hit.getBlockPos());
                 } catch (IllegalArgumentException e) { RoadEditor.message(serverPlayer, e.getMessage()); }
             }
             return InteractionResult.SUCCESS;

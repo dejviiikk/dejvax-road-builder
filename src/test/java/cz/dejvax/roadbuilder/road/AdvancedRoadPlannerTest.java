@@ -19,6 +19,21 @@ class AdvancedRoadPlannerTest {
     Route route(List<Point> points){return new Route(points,city,defaults);}
     List<Cell> junction(RoadOptions.Mode mode){return RoadPlanner.plan(List.of(p(0,0),p(38,0)),city,defaults.mode(mode));}
 
+    @Test void curbAndSidewalkWidthsAreIndependent(){
+        var settings=new RoadSettings(7,2,2,RoadSettings.Material.STANDARD,RoadSettings.Marking.NONE,2);
+        var cells=RoadPlanner.plan(line(),settings,defaults);
+        for(int side:new int[]{-1,1}){
+            assertEquals(Surface.CURB,at(cells,10,side*4).surface());
+            assertEquals(Surface.CURB,at(cells,10,side*5).surface());
+            assertEquals(Surface.SIDEWALK,at(cells,10,side*6).surface());
+            assertEquals(Surface.SIDEWALK,at(cells,10,side*7).surface());
+            assertNull(at(cells,10,side*8));
+        }
+        var withoutCurbs=RoadPlanner.plan(line(),new RoadSettings(7,2,2,RoadSettings.Material.STANDARD,RoadSettings.Marking.NONE,0),defaults);
+        assertEquals(Surface.SIDEWALK,at(withoutCurbs,10,4).surface());
+        assertTrue(withoutCurbs.stream().noneMatch(c->c.surface()==Surface.CURB));
+    }
+
     @Test void curveRoundsCornerInsteadOfFollowingControlVertex() {
         var points=List.of(p(-32,0),p(0,0),p(0,32));
         var narrow=new RoadSettings(3,1,0,RoadSettings.Material.STANDARD,RoadSettings.Marking.NONE);

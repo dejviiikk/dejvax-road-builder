@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 BETA — 2026-12-27
+
+Road Building Studio.
+
+- Road Design Tool se zachovaným ID původního předmětu a grafickým seznamem plánů.
+- Výběr začátku, konce a průjezdních bodů přímo ve světě.
+- Nastavení rozměrů, geometrie a vyhledávatelný výběr blokových materiálů v GUI.
+- Uložení návrhu trasy pro další úpravy; přejmenování, pauza, skrytí a potvrzené odstranění.
+- Filtry celého plánu, chybějících a chybných bloků; soupis materiálů a postup v menu.
+- Kompatibilní migrace formátu 1 na 2 se zachováním všech šablon a původní zálohy.
+- Přesné náhrady materiálů starších plánů, které neobsahují původní body trasy.
+- Odstranění automatické stavby, zemních prací a undo; editor pouze plánuje.
+- Serverová kontrola vlastníka a materiálů, oddělené klientské GUI a omezené pakety.
+
+
 ## 0.3.0 BETA — 2026-12-27
 
 Manual Construction Mode.

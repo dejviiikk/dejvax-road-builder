@@ -1,4 +1,4 @@
-"""Package the verified mod for a private GitHub ALPHA pre-release."""
+"""Package the verified mod and checksum for a public GitHub pre-release."""
 from pathlib import Path
 import hashlib
 import shutil

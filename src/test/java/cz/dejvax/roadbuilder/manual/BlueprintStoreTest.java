@@ -76,4 +76,20 @@ class BlueprintStoreTest {
         assertEquals(0,BlueprintProgress.count(p,e->BlueprintProgress.Status.WRONG).completeSections());
         assertEquals(2,BlueprintProgress.count(p,e->BlueprintProgress.Status.COMPLETE).completeSections());
     }
+    @Test void legacySchemaMigratesWithoutLosingEntriesAndKeepsOriginalBackup()throws Exception {
+        Path file=temp.resolve("projects.json");var p=project("Legacy");
+        var json=new com.google.gson.Gson();
+        String old="{\"schema\":1,\"projects\":["+json.toJson(p).replace(",\"paused\":false,\"viewMask\":14","")+"],\"selected\":{\""+owner+"\":\""+p.id()+"\"}}";
+        Files.writeString(file,old);var store=new BlueprintStore(file);var loaded=store.selected(owner);
+        assertNull(loaded.design());assertEquals(14,loaded.viewMask());assertEquals(p.entries(),loaded.entries());
+        store.update(loaded.rename("Renamed").pause(true).filter(3));
+        assertEquals(old,Files.readString(temp.resolve("projects.json.v1.bak")));
+        var restored=new BlueprintStore(file).selected(owner);assertEquals(p.entries(),restored.entries());assertTrue(restored.paused());assertEquals(3,restored.viewMask());assertEquals("Renamed",restored.name());
+    }
+    @Test void designRecipeSurvivesPersistenceAndDisplayUpdates()throws Exception {
+        var p=project("Editable");var design=new Blueprint.Design(List.of(new cz.dejvax.roadbuilder.road.RoadPlanner.Route(List.of(new cz.dejvax.roadbuilder.road.RoadPlanner.Point(0,64,0),new cz.dejvax.roadbuilder.road.RoadPlanner.Point(20,66,8)),cz.dejvax.roadbuilder.road.RoadSettings.preset("city"),cz.dejvax.roadbuilder.road.RoadOptions.defaults())),Map.of("asphalt","minecraft:stone"),8);
+        p=new Blueprint(p.id(),p.owner(),p.name(),p.dimension(),p.opacity(),true,p.entries(),design,false,14);
+        Path file=temp.resolve("projects.json");var store=new BlueprintStore(file);store.add(p);store.update(p.pause(true).filter(1).display(75,false));
+        var actual=new BlueprintStore(file).selected(owner);assertEquals(design,actual.design());assertEquals(p.entries(),actual.entries());assertTrue(actual.paused());assertEquals(1,actual.viewMask());
+    }
 }

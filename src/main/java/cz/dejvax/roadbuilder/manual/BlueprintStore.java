@@ -13,13 +13,15 @@ public final class BlueprintStore {
     private final Path file;
     private List<Blueprint> projects;
     private Map<UUID,UUID> selected;
+    private int schema=2;
     public BlueprintStore(Path file) throws IOException {
         this.file=file;
         if(Files.exists(file)) {
             if(Files.size(file)>96_000_000)throw new IOException("Soubor projektů překračuje limit.");
             try(var reader=Files.newBufferedReader(file,StandardCharsets.UTF_8)) {
                 Document doc=JSON.fromJson(reader,Document.class);
-                if(doc==null || doc.schema!=1 || doc.projects==null || doc.selected==null)throw new IOException("Nepodporovaný nebo neúplný formát projektů.");
+                if(doc==null || (doc.schema!=1&&doc.schema!=2) || doc.projects==null || doc.selected==null)throw new IOException("Nepodporovaný nebo neúplný formát projektů.");
+                schema=doc.schema;
                 validate(doc.projects,doc.selected);projects=List.copyOf(doc.projects);selected=Map.copyOf(doc.selected);
             } catch(RuntimeException e) {throw new IOException("Projekty nelze načíst; původní soubor zůstává zachován.",e);}
         } else {projects=List.of();selected=Map.of();}
@@ -58,11 +60,13 @@ public final class BlueprintStore {
     private void commit(List<Blueprint> list,Map<UUID,UUID> selections)throws IOException {
         validate(list,selections);Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp=file.resolveSibling(file.getFileName()+".tmp");
-        String encoded=JSON.toJson(new Document(1,list,selections));
+        String encoded=JSON.toJson(new Document(2,list,selections));
         if(encoded.getBytes(StandardCharsets.UTF_8).length>96_000_000)throw new IOException("Soubor projektů překračuje 96 MB; zmenši počet projektů.");
         Files.writeString(temp,encoded,StandardCharsets.UTF_8);
+        Path backup=file.resolveSibling(file.getFileName()+".v1.bak");
+        if(schema==1&&Files.exists(file)&&!Files.exists(backup))Files.copy(file,backup);
         try {Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
         catch(AtomicMoveNotSupportedException e){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}
-        projects=List.copyOf(list);selected=Map.copyOf(selections);
+        projects=List.copyOf(list);selected=Map.copyOf(selections);schema=2;
     }
 }
