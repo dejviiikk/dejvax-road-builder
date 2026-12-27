@@ -3,7 +3,7 @@
   "id": "dejvax_road_builder",
   "version": "${version}",
   "name": "Dejvax Road Builder",
-  "description": "Road Building Studio — graphical road design, saved plans and manual block-by-block construction. 0.4.0 BETA.",
+  "description": "Road Building Studio — manual road construction, a dedicated creative tab and compatible update notifications. 0.4.1 BETA.",
   "authors": ["Dejvax"],
   "license": "All-Rights-Reserved",
   "environment": "*",

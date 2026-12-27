@@ -23,5 +23,22 @@
   "block.dejvax_road_builder.storm_drain": "Silniční vpusť",
   "block.dejvax_road_builder.traffic_island": "Dopravní ostrůvek",
   "block.dejvax_road_builder.median_strip": "Dělicí pás",
-  "item.dejvax_road_builder.road_editor": "Road Design Tool"
+  "item.dejvax_road_builder.road_editor": "Road Design Tool",
+  "itemGroup.dejvax_road_builder": "Dejvax Road Builder",
+  "roadbuilder.update.title": "Aktualizace",
+  "roadbuilder.update.available": "Je dostupná nová aktualizace!",
+  "roadbuilder.update.versions": "Nainstalováno: %s | Nejnovější: %s",
+  "roadbuilder.update.download": "[Stáhnout aktualizaci]",
+  "roadbuilder.update.changelog": "[Seznam změn]",
+  "roadbuilder.update.installed": "Nainstalováno: %s",
+  "roadbuilder.update.check": "Zkontrolovat aktualizace",
+  "roadbuilder.update.notifications.on": "Upozornění na aktualizace: ZAPNUTO",
+  "roadbuilder.update.notifications.off": "Upozornění na aktualizace: VYPNUTO",
+  "roadbuilder.update.status.idle": "Kontrola zatím neproběhla.",
+  "roadbuilder.update.status.checking": "Hledám kompatibilní vydání…",
+  "roadbuilder.update.status.current": "Novější kompatibilní vydání nebylo nalezeno.",
+  "roadbuilder.update.status.available": "Dostupná kompatibilní aktualizace: %s",
+  "roadbuilder.update.status.failed": "Kontrola není dostupná. Zkus to později.",
+  "roadbuilder.update.manual_install": "Aktualizaci stáhni a nainstaluj ručně.",
+  "roadbuilder.update.config_error": "Nastavení se nepodařilo uložit na disk."
 }

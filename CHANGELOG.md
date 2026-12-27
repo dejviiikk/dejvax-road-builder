@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.1 BETA — 2026-12-27
+
+Update Checker & Creative Inventory.
+
+- Vlastní FabricCreativeModeTab Dejvax Road Builder podle reference Road Signs.
+- Nástroj a všech 24 bloků v logickém pořadí; odstranění vkládání do vanilla kategorií.
+- Zachované globální vyhledávání, registry ID, recepty, bloky i uložené plány.
+- Klientská kontrola aktualizací přes Dejvax API na vedlejším vlákně s timeoutem a limitem odpovědi.
+- Porovnání skutečné nainstalované verze a kompatibility Minecraft/Fabric Loader/prostředí.
+- Nejvýše jedno chatové upozornění za spuštění, odkazy Download/Changelog přes Minecraft OPEN_URL.
+- Ruční kontrola a trvalé vypnutí upozornění v grafickém Studiu; CZ/EN lokalizace.
+- Žádná automatická instalace, přepisování JAR ani závislost stavění na dostupnosti internetu.
+
+
 ## 0.4.0 BETA — 2026-12-27
 
 Road Building Studio.

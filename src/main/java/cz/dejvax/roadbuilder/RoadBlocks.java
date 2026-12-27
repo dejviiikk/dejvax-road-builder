@@ -9,12 +9,14 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.Direction;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.network.chat.Component;
 import java.util.*;
 
 public final class RoadBlocks {
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
     public static Item TOOL;
+    public static CreativeModeTab TAB;
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(RoadBuilder.ID, path); }
     public static void initialize() {
         for (String shade : List.of("dark", "standard", "light")) {
@@ -30,8 +32,23 @@ public final class RoadBlocks {
         register("median_strip", false);
         var toolKey = ResourceKey.create(Registries.ITEM, id("road_editor"));
         TOOL = Registry.register(BuiltInRegistries.ITEM, toolKey, new RoadDesignTool(new Item.Properties().setId(toolKey).stacksTo(1)));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(TOOL));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> BLOCKS.values().forEach(entries::accept));
+        TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("road_builder"),
+            FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.dejvax_road_builder"))
+                .icon(() -> BLOCKS.get("asphalt_dark").asItem().getDefaultInstance())
+                .displayItems((parameters, output) -> creativeItems().forEach(output::accept))
+                .build());
+    }
+    public static List<Item> creativeItems() {
+        LinkedHashSet<Item> ordered = new LinkedHashSet<>();
+        ordered.add(TOOL);
+        for (String kind : List.of("asphalt", "white_marking", "yellow_marking", "stop_line", "crosswalk", "turn_arrow"))
+            for (String shade : List.of("dark", "standard", "light")) ordered.add(BLOCKS.get(kind + "_" + shade).asItem());
+        for (String kind : List.of("curb", "sidewalk_tiles", "shoulder", "storm_drain", "traffic_island", "median_strip"))
+            ordered.add(BLOCKS.get(kind).asItem());
+        // Include future registered blocks even if they have not received a preferred position yet.
+        BLOCKS.values().forEach(block -> ordered.add(block.asItem()));
+        return List.copyOf(ordered);
     }
     private static void register(String name, boolean directional) {
         var key = ResourceKey.create(Registries.BLOCK, id(name));
