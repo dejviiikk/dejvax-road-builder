@@ -23,5 +23,22 @@
   "block.dejvax_road_builder.storm_drain": "Storm Drain",
   "block.dejvax_road_builder.traffic_island": "Traffic Island",
   "block.dejvax_road_builder.median_strip": "Median Strip",
-  "item.dejvax_road_builder.road_editor": "Road Design Tool"
+  "item.dejvax_road_builder.road_editor": "Road Design Tool",
+  "itemGroup.dejvax_road_builder": "Dejvax Road Builder",
+  "roadbuilder.update.title": "Updates",
+  "roadbuilder.update.available": "New update available!",
+  "roadbuilder.update.versions": "Installed: %s | Latest: %s",
+  "roadbuilder.update.download": "[Download update]",
+  "roadbuilder.update.changelog": "[Changelog]",
+  "roadbuilder.update.installed": "Installed: %s",
+  "roadbuilder.update.check": "Check for updates",
+  "roadbuilder.update.notifications.on": "Update notifications: ON",
+  "roadbuilder.update.notifications.off": "Update notifications: OFF",
+  "roadbuilder.update.status.idle": "No check has been made yet.",
+  "roadbuilder.update.status.checking": "Checking compatible releases…",
+  "roadbuilder.update.status.current": "No compatible newer release found.",
+  "roadbuilder.update.status.available": "Compatible update available: %s",
+  "roadbuilder.update.status.failed": "Update check unavailable. Try again later.",
+  "roadbuilder.update.manual_install": "Updates are downloaded and installed manually.",
+  "roadbuilder.update.config_error": "Preference could not be saved to disk."
 }

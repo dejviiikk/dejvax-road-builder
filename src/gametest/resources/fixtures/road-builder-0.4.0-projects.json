@@ -1,0 +1,104 @@
+{
+  "schema": 2,
+  "projects": [
+    {
+      "id": "00000000-0000-0000-0000-000000000041",
+      "owner": "00000000-0000-0000-0000-000000000040",
+      "name": "Road 0_4_0",
+      "dimension": "minecraft:overworld",
+      "opacity": 55,
+      "visible": true,
+      "entries": [
+        {
+          "position": {
+            "x": 0,
+            "y": 63,
+            "z": 0
+          },
+          "state": "dejvax_road_builder:asphalt_dark",
+          "role": "SURFACE",
+          "original": "minecraft:dirt"
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 63,
+            "z": 0
+          },
+          "state": "dejvax_road_builder:white_marking_dark[axis\u003dx]",
+          "role": "SURFACE",
+          "original": "minecraft:dirt"
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 63,
+            "z": 0
+          },
+          "state": "dejvax_road_builder:curb",
+          "role": "SURFACE",
+          "original": "minecraft:dirt"
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 64,
+            "z": 0
+          },
+          "state": "minecraft:air",
+          "role": "CLEARANCE",
+          "original": "minecraft:air"
+        }
+      ],
+      "design": {
+        "routes": [
+          {
+            "points": [
+              {
+                "x": 0,
+                "y": 63,
+                "z": 0
+              },
+              {
+                "x": 8,
+                "y": 63,
+                "z": 0
+              }
+            ],
+            "settings": {
+              "width": 9,
+              "lanes": 2,
+              "sidewalk": 3,
+              "material": "DARK",
+              "marking": "WHITE",
+              "curbs": 1
+            },
+            "options": {
+              "mode": "ROAD",
+              "curveRadius": 8,
+              "maxGrade": 25,
+              "slope": 0,
+              "endWidth": 0,
+              "crossings": true,
+              "turnLanes": false,
+              "islands": false,
+              "median": 0,
+              "roundaboutRadius": 14,
+              "earthworks": false,
+              "foundationDepth": 8
+            },
+            "openEnds": false,
+            "dashPhase": 0
+          }
+        ],
+        "palette": {},
+        "foundationDepth": 8
+      },
+      "paused": false,
+      "viewMask": 14
+    }
+  ],
+  "selected": {
+    "00000000-0000-0000-0000-000000000040": "00000000-0000-0000-0000-000000000041"
+  }
+}

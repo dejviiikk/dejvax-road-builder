@@ -86,6 +86,8 @@ public final class StudioScreen extends Screen {
             }}
         }
         if(!tab.equals("projects"))button("Zpět",12,height-36,80,()->nav(tab.equals("picker")?"palette":"projects"));button("Zavřít",width-92,height-36,80,this::onClose);
+        addRenderableWidget(Button.builder(Component.translatable("roadbuilder.update.title"), b -> minecraft.gui.setScreen(new UpdateScreen(this, ClientUpdateChecker.INSTANCE)))
+            .bounds(width/2-60,height-36,120,20).build());
     }
     private void pick(String value){if(nameBox!=null)name=nameBox.getValue();send("pick","",value);onClose();}
     private static String roleName(String role){return switch(role){case "asphalt"->"Asfalt";case "curb"->"Obrubníky";case "sidewalk"->"Chodník";case "white"->"Bílé čáry";case "yellow"->"Žluté čáry";case "shoulder"->"Krajnice";case "drain"->"Vpusti";case "crosswalk"->"Přechod";case "stop"->"Stopčára";case "arrow"->"Šipky";case "island"->"Ostrůvky";case "median"->"Dělicí pás";case "foundation"->"Podloží";default->role;};}

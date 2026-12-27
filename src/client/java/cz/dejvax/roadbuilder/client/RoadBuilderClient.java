@@ -48,6 +48,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
     public static int projectCount(){return PROJECTS.size();}
     public static String lookedInfo(){return looked;}
     @Override public void onInitializeClient(){
+        ClientUpdateChecker.initialize();
         StudioScreen.register();
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Page.TYPE,(packet,context)->accept(packet));
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Progress.TYPE,(packet,context)->PROGRESS.put(packet.project(),packet.summary()));
