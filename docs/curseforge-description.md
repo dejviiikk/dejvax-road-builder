@@ -1,9 +1,21 @@
-# Dejvax Road Builder — 0.2.0 ALPHA
+# Road Builder — 0.3.0 BETA
 
-**Advanced Roads and Intersections**
+**Manual Construction Mode**
 
-Vybereš dva body a mod mezi nimi automaticky postaví silnici podle tvého
-nastavení. Další body umožní zaoblené zatáčky a výškový profil.
+Vyber body, nastav silnici a ulož stavební projekt. Trvalý prostorový náhled
+ukáže potřebné bloky a ty je ručně postavíš. Funguje i v Survival bez OP.
+
+## Ruční výstavba
+
+- Skutečné průhledné modely asfaltu, obrub, chodníků a značení bez expirace.
+- Vanilla i Road Builder paleta materiálů a úplný materiálový soupis.
+- Informace o zaměřeném bloku, požadovaném stavu a aktuálním dokončení.
+- Oranžové chyby a červené překážky; správně položený blok z náhledu zmizí.
+- Počítání dokončených požadavků a dokončených úseků, krytí 5–90 %.
+- Více současných projektů, ukládání po vypnutí hry a obnovení při připojení.
+
+Začni `/road project create Moje silnice` po výběru bodů v editoru `/road`.
+Náhled zobrazuje každý potřebný blok v načtené oblasti do 64 bloků od kamery.
 
 ## Pokročilé komunikace a křižovatky
 
@@ -45,11 +57,12 @@ z její vnější hranice a značení se ukončuje před konfliktní plochou.
 - Dvouproudá silnice.
 - Obytná ulice.
 
-Verze 0.2.0 podporuje rovné, zaoblené a svažující se trasy. Explicitní
+Geometrie nadále podporuje rovné, zaoblené a svažující se trasy. Explicitní
 křižovatky a kruháče jsou v jedné výšce; provoz se předpokládá vpravo.
-Stavění je určené pro Creative režim a vyžaduje OP úrovně 2. Mod nahrazuje
-povrchovou vrstvu, doplňuje podloží a nabízí omezené odstranění přírodních bloků
-do průjezdné výšky. Výšky a zatáčky jsou kvantované na běžné Minecraft bloky.
+Ruční šablona svět nemění; materiály získáváš a bloky pokládáš sám.
+Volitelná automatická stavba vyžaduje Creative a OP úrovně 2; nahrazuje
+povrchovou vrstvu, doplňuje podloží a nabízí omezené zemní práce.
+Výšky a zatáčky jsou kvantované na běžné Minecraft bloky.
 Nejsou podporovány mosty, mimoúrovňová křížení ani integrace s claim mody. Před stavbou zkontroluj
 náhled; u důležitých světů si zachovej zálohu.
 

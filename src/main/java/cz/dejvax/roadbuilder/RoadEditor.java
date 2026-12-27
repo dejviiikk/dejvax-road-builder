@@ -54,8 +54,11 @@ public final class RoadEditor {
         }
         if (active != null) throw new IllegalArgumentException("Probíhá stavba nebo vracení změn. Počkej na dokončení.");
     }
+    public static void requirePlanner(ServerPlayer player) {
+        if(player.isSpectator())throw new IllegalArgumentException("Editor není dostupný divákům.");
+    }
     public static void addPoint(ServerPlayer player, BlockPos pos) {
-        requireBuilder(player);
+        requirePlanner(player);
         Session s = session(player);
         if ((!s.points.isEmpty() || !s.staged.isEmpty() || !s.attachments.isEmpty()) && !player.level().dimension().equals(s.dimension)) throw new IllegalArgumentException("Nejprve vymaž síť: /road clear.");
         if (s.points.size() >= 16) throw new IllegalArgumentException("Nejvýše 16 bodů; /road clear vymaže výběr.");
@@ -65,14 +68,14 @@ public final class RoadEditor {
         message(player, "Bod " + s.points.size() + ": " + pos.toShortString() + ". /road preview zobrazí náhled; /road otevře editor.");
     }
     public static void stage(ServerPlayer player) {
-        requireBuilder(player); Session s=session(player);
+        requirePlanner(player); Session s=session(player);
         if(s.staged.size()+s.attachments.size()>=7)throw new IllegalArgumentException("Síť smí obsahovat nejvýše 8 tras.");
         RoadPlanner.plan(s.points,s.settings,s.options);
         s.staged.add(new RoadPlanner.Route(s.points,s.settings,s.options));s.points.clear();s.invalidate();
         message(player,"Trasa přidána do sítě. Vyber body další trasy nebo zobraz /road preview. Křížení se sjednotí automaticky.");
     }
     public static void attach(ServerPlayer player,BlockPos pos) {
-        requireBuilder(player);Session s=session(player);
+        requirePlanner(player);Session s=session(player);
         if((!s.points.isEmpty() || !s.staged.isEmpty() || !s.attachments.isEmpty()) && !player.level().dimension().equals(s.dimension))throw new IllegalArgumentException("Nejprve /road clear.");
         if(s.staged.size()+s.attachments.size()>=7)throw new IllegalArgumentException("Příliš mnoho tras.");
         var connection=RoadConnections.inspect(player,pos,s.options);
@@ -86,18 +89,20 @@ public final class RoadEditor {
         Session s = session(player);
         if (!player.level().dimension().equals(s.dimension)) throw new IllegalArgumentException("Vyber alespoň dva body v této dimenzi.");
         s.invalidate();
-        List<RoadPlanner.Route> routes=new ArrayList<>(s.staged);
         Map<BlockPos,BlockState> observed=new LinkedHashMap<>();
-        for(BlockPos pos:s.attachments) {
-            var connection=RoadConnections.inspect(player,pos,s.options);
-            routes.add(connection.route());observed.putAll(connection.observed());
-        }
-        if(!s.points.isEmpty())routes.add(new RoadPlanner.Route(s.points,s.settings,s.options));
-        List<RoadPlanner.Cell> plan = AdvancedRoadPlanner.network(routes);
+        List<RoadPlanner.Cell> plan = planNetwork(player,observed);
         changes(player, plan, s.settings, s.options, observed);
         s.preview = plan; s.previewUntil = player.level().getGameTime() + 600;
         s.observed=Map.copyOf(observed);
         message(player, "Náhled na 30 sekund: " + plan.size() + " povrchových bloků. Barvy: asfalt šedě, značení bíle/žlutě, chodník modře, obruba oranžově. Potvrď /road build.");
+    }
+    public static List<RoadPlanner.Cell> planNetwork(ServerPlayer player,Map<BlockPos,BlockState> observed) {
+        Session s=session(player);
+        if(!player.level().dimension().equals(s.dimension))throw new IllegalArgumentException("Vyber body v této dimenzi.");
+        List<RoadPlanner.Route> routes=new ArrayList<>(s.staged);
+        for(BlockPos pos:s.attachments){var connection=RoadConnections.inspect(player,pos,s.options);routes.add(connection.route());observed.putAll(connection.observed());}
+        if(!s.points.isEmpty())routes.add(new RoadPlanner.Route(s.points,s.settings,s.options));
+        return AdvancedRoadPlanner.network(routes);
     }
     private static List<Change> changes(ServerPlayer player, List<RoadPlanner.Cell> plan, RoadSettings settings, RoadOptions options, Map<BlockPos,BlockState> observed) {
         var level = player.level();

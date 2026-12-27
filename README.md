@@ -1,10 +1,27 @@
-# Dejvax Road Builder — 0.2.0 ALPHA
+# Road Builder — 0.3.0 BETA
 
-**Advanced Roads and Intersections · Minecraft Java 26.3 · Fabric**
+**Manual Construction Mode · Minecraft Java 26.3 · Fabric**
 
-Silniční editor pro rovné i zaoblené trasy, kopce, změny šířky a sjednocené
-křižovatky. Vyber body, nastav parametry, zobraz náhled a potvrď stavbu.
-Určeno pro stavitele map v Creative režimu s oprávněním operátora úrovně 2.
+Silniční editor s trvalými prostorovými šablonami pro ruční stavbu. Vyber body,
+nastav geometrii a materiály, ulož projekt a stav podle průhledných modelů bloků.
+Ruční režim i příprava trasy fungují v **Survival bez OP**. Automatická stavba
+zůstává volitelná a vyžaduje **Creative + OP úrovně 2**.
+
+## Novinky 0.3.0 BETA
+
+- Trvalý klientský náhled každého chybějícího bloku v načtené oblasti do 64 bloků;
+  skutečné textury a modely asfaltu, obrub, chodníků a značení, bez časového limitu.
+- Vlastní paleta vanilla bloků i bloků Road Builderu, včetně explicitních stavů.
+- HUD s názvem projektu, dokončením a informací o zaměřeném bloku šablony nebo světa.
+- Materiálový seznam s celkovým a zbývajícím počtem blokových pozic.
+- Oranžové zvýraznění nesprávného bloku/stavu a červené zvýraznění překážek.
+- Automatický přepočet dokončených požadavků a dokončených úseků 16×16 sloupců.
+- Nastavitelné krytí náhledu 5–90 % pro každý projekt.
+- Ukládání šablon, vybraného projektu, krytí a viditelnosti do světa.
+- Až 16 vlastních projektů na hráče, více současně viditelných šablon a obnovení
+  po odpojení i vypnutí hry. Šablony se automaticky synchronizují se serverem.
+
+Podrobný postup, všechny příkazy a význam barev: **[Ruční stavba](docs/manual-construction.md)**.
 
 ## Novinky 0.2.0
 
@@ -29,15 +46,34 @@ silnice. Náhled i stavba používají stejný výpočet. Provoz se předpoklád
 
 1. Nainstaluj Minecraft Java **26.3** a **Fabric Loader 0.20.1 nebo novější**.
 2. Do složky `mods` vlož **Fabric API 0.170.0+26.3** a
-   `dejvax-road-builder-0.2.0-alpha.jar` z tohoto projektu.
+   `dejvax-road-builder-0.3.0-beta.jar` z tohoto projektu.
 3. Použij **Java 25 nebo novější**. Na multiplayeru musí být mod i Fabric API
    na serveru a všech připojených klientech.
-4. Otevři Creative svět s povolenými příkazy; na serveru potřebuješ OP úrovně 2.
+4. Pro ruční projekty stačí běžný Survival hráč. Pro volitelnou automatickou
+   stavbu otevři Creative svět s povolenými příkazy nebo použij OP úrovně 2.
 
 JAR je v `build/libs` po úspěšném sestavení. Soubor s koncovkou `-sources.jar`
 obsahuje zdrojové kódy a do hry nepatří.
 
-## Rychlý začátek
+## Rychlý začátek — ruční stavba
+
+1. Napiš `/road`, získej nástroj přes `/road tool` a vyber povrchové bloky začátku,
+   konce a dalších směrových/výškových bodů.
+2. Nastav šířku, chodníky, pruhy a ostatní geometrii. Pro vanilla asfalt například
+   použij `/road palette asphalt minecraft:gray_concrete`.
+3. Použij `/road project create Moje silnice`. Uloží se úplná šablona, svět se nezmění.
+4. Začni ručně vykopávat překážky a pokládat bloky podle průhledného náhledu.
+   Položené správné bloky z náhledu zmizí a započítají se do dokončení.
+5. `/road project materials` ukáže všechny materiály. `/road project status`
+   zobrazí aktuální souhrn, `/road project opacity 60` změní krytí.
+6. `/road project list` vypíše projekty a `/road project select Moje silnice`
+   vybere projekt pro příkazy. Více viditelných projektů se zobrazuje současně.
+
+Uložená šablona se při změnách geometrie nebo palety automaticky nepřepisuje.
+Pro jinou šablonu vytvoř nový projekt. `/road clear` maže jen rozpracovanou
+geometrii; uložené projekty ani postavené bloky tím nemažeš.
+
+## Volitelná automatická stavba
 
 1. Napiš `/road`. V chatu se otevře klikací editor.
 2. Klikni na **Nástroj** nebo použij `/road tool`.
@@ -193,14 +229,14 @@ druhý konec. Nová stavba přepočítá i okolí napojení na starší silnici 
 tam původní příčnou obrubu i pokračování středové čáry. Za přepočítaným úsekem
 zůstává starší cesta otevřená, se stejnou šířkou a rytmem značení.
 
-Import v ALPHA rozpoznává rovné, vodorovné úseky **z bloků Dejvax Road Builder**
+Import v BETA rozpoznává rovné, vodorovné úseky **z bloků Dejvax Road Builder**
 bez sousední křižovatky, přechodu, dělicího pásu nebo měnící se šířky. Vyžaduje
 zhruba 20–31 bloků rovné cesty na každou stranu vybraného bodu (podle šířky
 a odbočovacích pruhů). Nejednoznačné nebo nesouměrné napojení odmítne.
 Bez dělicích čar se předpokládá jeden pruh. Automatické rozpoznání libovolné
 vanilkové pěšiny nebo cizího silničního modu není součástí tohoto vydání.
 
-## Rozsah ALPHA a práce se světem
+## Rozsah geometrie a volitelné automatické stavby
 
 - **2–16 bodů** na trasu, až **8 tras** v jedné operaci, nejvýše **512 bloků**
   na samostatnou trasu, **256 bloků** na rameno explicitní křižovatky a
@@ -226,13 +262,14 @@ vanilkové pěšiny nebo cizího silničního modu není součástí tohoto vyd�
   si zachovává vlastní materiály, rozměry a ostatní pokročilé parametry.
 - Nezasahuje do nenačtených chunků, za hranice světa, do kapalin, nezničitelných
   bloků a bloků s daty (například truhly). Respektuje vestavěnou ochranu spawnu
-  a `mayInteract`. Integrace s claim/protection mody není součástí ALPHA.
+  a `mayInteract`. Integrace automatické stavby s claim/protection mody není součástí BETA.
 - Během dávkované stavby přeskočí mezitím upravené nebo nepřístupné bloky.
   Přerušená stavba může zůstat částečná; dokončené změny lze vrátit, dokud je
   hráč připojený. Ztráta Creative nebo změna dimenze operaci zastaví.
-- Výběr, nastavení i historie vrácení jsou pouze v paměti. Odpojení hráče nebo
-  restart serveru je smaže; další stavba nahradí předchozí historii vrácení.
-- Náhled je omezený na nejvýše 400 částic na obnovu. Zobrazí rozložení povrchu,
+- Rozpracovaný výběr, nastavení geometrie i historie automatického vrácení jsou pouze v paměti. Odpojení hráče nebo
+  restart serveru je smaže; další automatická stavba nahradí předchozí historii vrácení.
+  **Uložené ruční projekty jsou naopak trvalé**, včetně palety, krytí a viditelnosti.
+- Krátký automatický náhled je omezený na nejvýše 400 částic na obnovu. Zobrazí rozložení povrchu,
   není to průhledný render všech budoucích bloků.
 
 ## Sestavení a ověření
@@ -250,8 +287,8 @@ použij pomocný skript:
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1
 ```
 
-`build` spustí **53 JUnit testů** geometrie i **3 vlastní integrační Fabric
-GameTests a interní kontrolní test Fabricu** v odděleném
+`build` spustí **63 jednotkových testů** geometrie, projektů a ukládání i **4 vlastní
+serverové Fabric GameTests a interní kontrolní test Fabricu** v odděleném
 testovacím světě. Konfigurace testovacího serveru přijímá Minecraft EULA
 (`eula = true`). Testovací mod se nepřibaluje do distribučního JARu.
 
@@ -268,8 +305,12 @@ napojení na existující cestu i kruháče. Geometrické testy exportují půdo
 z nich pomocí Pillow vytvoří kontrolní obrázek; není součástí runtime závislostí
 modu ani screenshotem grafického klienta.
 
-Grafický klient nebyl při ověření této verze spuštěn. Ověření renderu ve hře
-tedy není součástí uvedených výsledků. Žádné herní
+Klientský test spustíš samostatně přes `gradlew runClientGameTest`. Ověřuje
+prostorové modely, diagnostiku, dvě úrovně krytí, více současných projektů
+a jejich obnovení po zavření a opětovném otevření světa. Snímky jsou ve
+`build/run/clientGameTest/screenshots`. Testovací mixin umístí viditelné okno
+na zjištěný vedlejší monitor bez aktivace; do distribučního JARu se nepřibaluje.
+Žádné herní
 soubory, světy ani závislosti se neukládají do Gitu. Projekt nemá GitHub Actions.
 
 ## Distribuce

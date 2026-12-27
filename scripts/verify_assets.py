@@ -44,7 +44,9 @@ def verify():
         assert metadata['version'] == version
         assert metadata['depends']['minecraft'] == '26.3'
         assert 'cz/dejvax/roadbuilder/RoadBuilder.class' in names
-        assert not any('RoadGameTests' in n or 'dejvax_road_builder_test' in n for n in names)
+        assert 'cz/dejvax/roadbuilder/client/RoadBuilderClient.class' in names
+        assert metadata['entrypoints']['client'] == ['cz.dejvax.roadbuilder.client.RoadBuilderClient']
+        assert not any('GameTest' in n or 'dejvax_road_builder_test' in n or 'QuietTestWindow' in n or 'test.client.mixins' in n for n in names)
         assert not any(n.startswith(('saves/', 'run/', '.env', 'logs/')) for n in names)
         for path in RES.rglob('*'):
             if path.is_file(): assert path.relative_to(RES).as_posix() in names, path

@@ -11,3 +11,4 @@ local.properties
 dist/
 __pycache__/
 *.pyc
+dejvax-road-builder/

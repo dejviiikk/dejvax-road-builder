@@ -18,6 +18,13 @@ import net.minecraft.world.level.block.*;
 import java.util.Optional;
 
 public class RoadGameTests {
+    private static boolean automaticTestRunning;
+    private static void runAutomaticTest(GameTestHelper helper,Runnable body){
+        // The production auto builder intentionally admits one job globally. Own that queue
+        // for the whole asynchronous scenario, independent of Fabric's randomized test order.
+        helper.startSequence().thenWaitUntil(()->helper.assertTrue(!automaticTestRunning,"Waiting for automatic test queue"))
+            .thenExecute(()->{automaticTestRunning=true;body.run();});
+    }
     private static ServerPlayer builder(GameTestHelper helper,String name) {
         var server=helper.getLevel().getServer();
         var cookie=CommonListenerCookie.createInitial(new GameProfile(java.util.UUID.randomUUID(),name),false);
@@ -27,8 +34,11 @@ public class RoadGameTests {
         server.getPlayerList().op(new NameAndId(player.getGameProfile()),Optional.of(LevelBasedPermissionSet.GAMEMASTER),Optional.of(true));
         return player;
     }
-    @GameTest(structure="dejvax_road_builder_test:advanced",setupTicks=40,maxTicks=300)
+    @GameTest(structure="dejvax_road_builder_test:advanced",setupTicks=40,maxTicks=500)
     public void advancedJunctionHillConnectionAndSnapshot(GameTestHelper helper) {
+        runAutomaticTest(helper,()->runAdvancedScenario(helper));
+    }
+    private static void runAdvancedScenario(GameTestHelper helper){
         var player=builder(helper,"advanced-builder");var level=helper.getLevel();
         for(int x=2;x<110;x++)for(int z=2;z<110;z++) {
             helper.setBlock(x,1,z,Blocks.STONE);helper.setBlock(x,2,z,Blocks.STONE);
@@ -111,7 +121,7 @@ public class RoadGameTests {
                     helper.runAfterDelay(20,()->{
                         helper.assertBlockPresent(Blocks.AIR,56,3,56);
                         helper.getLevel().getServer().getPlayerList().deop(new NameAndId(player.getGameProfile()));
-                        helper.succeed();
+                        automaticTestRunning=false;helper.succeed();
                     });
                 });
             });
@@ -134,7 +144,10 @@ public class RoadGameTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 80) public void editorPreviewBuildProtectionAndUndo(GameTestHelper helper) {
+    @GameTest(maxTicks = 500) public void editorPreviewBuildProtectionAndUndo(GameTestHelper helper) {
+        runAutomaticTest(helper,()->runOriginalScenario(helper));
+    }
+    private static void runOriginalScenario(GameTestHelper helper){
         var server = helper.getLevel().getServer();
         var cookie = CommonListenerCookie.createInitial(new GameProfile(java.util.UUID.randomUUID(), "road-test-player"), false);
         var player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
@@ -184,7 +197,7 @@ public class RoadGameTests {
                 helper.assertBlockPresent(Blocks.STONE, 2, 1, 4);
                 helper.assertBlockPresent(Blocks.DIAMOND_BLOCK, 3, 1, 4);
                 server.getPlayerList().deop(new NameAndId(player.getGameProfile()));
-                helper.succeed();
+                automaticTestRunning=false;helper.succeed();
             });
         });
     }

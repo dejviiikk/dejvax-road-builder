@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "cz.dejvax.roadbuilder.test",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["QuietTestWindowMixin"],
+  "injectors": {"defaultRequire": 1}
+}
