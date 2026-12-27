@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "dejvax_road_builder:block/yellow_marking_light",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "dejvax_road_builder:block/yellow_marking_light"
+    },
+    "axis=y": {
+      "model": "dejvax_road_builder:block/yellow_marking_light"
+    }
+  }
+}

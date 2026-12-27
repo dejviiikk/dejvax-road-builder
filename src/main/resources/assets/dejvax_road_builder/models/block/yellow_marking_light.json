@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "dejvax_road_builder:block/asphalt_light",
+    "bottom": "dejvax_road_builder:block/asphalt_light",
+    "top": "dejvax_road_builder:block/yellow_marking_light"
+  }
+}

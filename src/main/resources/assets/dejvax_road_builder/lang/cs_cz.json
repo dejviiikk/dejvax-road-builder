@@ -1,0 +1,16 @@
+{
+  "block.dejvax_road_builder.asphalt_dark": "Tmavý asfalt",
+  "block.dejvax_road_builder.white_marking_dark": "Tmavý bílé značení",
+  "block.dejvax_road_builder.yellow_marking_dark": "Tmavý žluté značení",
+  "block.dejvax_road_builder.asphalt_standard": "Běžný asfalt",
+  "block.dejvax_road_builder.white_marking_standard": "Běžný bílé značení",
+  "block.dejvax_road_builder.yellow_marking_standard": "Běžný žluté značení",
+  "block.dejvax_road_builder.asphalt_light": "Světlý asfalt",
+  "block.dejvax_road_builder.white_marking_light": "Světlý bílé značení",
+  "block.dejvax_road_builder.yellow_marking_light": "Světlý žluté značení",
+  "block.dejvax_road_builder.curb": "Obrubník",
+  "block.dejvax_road_builder.sidewalk_tiles": "Chodníkové dlaždice",
+  "block.dejvax_road_builder.shoulder": "Krajnice",
+  "block.dejvax_road_builder.storm_drain": "Silniční vpusť",
+  "item.dejvax_road_builder.road_editor": "Silniční editor"
+}

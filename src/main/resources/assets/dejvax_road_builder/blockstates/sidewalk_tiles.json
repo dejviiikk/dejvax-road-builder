@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "dejvax_road_builder:block/sidewalk_tiles"
+    }
+  }
+}

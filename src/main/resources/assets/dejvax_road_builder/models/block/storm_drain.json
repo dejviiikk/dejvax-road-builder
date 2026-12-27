@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dejvax_road_builder:block/storm_drain"
+  }
+}

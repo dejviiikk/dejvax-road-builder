@@ -1,0 +1,16 @@
+{
+  "block.dejvax_road_builder.asphalt_dark": "Dark Asphalt",
+  "block.dejvax_road_builder.white_marking_dark": "Dark White Road Marking",
+  "block.dejvax_road_builder.yellow_marking_dark": "Dark Yellow Road Marking",
+  "block.dejvax_road_builder.asphalt_standard": "Standard Asphalt",
+  "block.dejvax_road_builder.white_marking_standard": "Standard White Road Marking",
+  "block.dejvax_road_builder.yellow_marking_standard": "Standard Yellow Road Marking",
+  "block.dejvax_road_builder.asphalt_light": "Light Asphalt",
+  "block.dejvax_road_builder.white_marking_light": "Light White Road Marking",
+  "block.dejvax_road_builder.yellow_marking_light": "Light Yellow Road Marking",
+  "block.dejvax_road_builder.curb": "Curb",
+  "block.dejvax_road_builder.sidewalk_tiles": "Sidewalk Tiles",
+  "block.dejvax_road_builder.shoulder": "Road Shoulder",
+  "block.dejvax_road_builder.storm_drain": "Storm Drain",
+  "item.dejvax_road_builder.road_editor": "Road Editor"
+}
