@@ -3,7 +3,7 @@
   "id": "dejvax_road_builder",
   "version": "${version}",
   "name": "Dejvax Road Builder",
-  "description": "Manual Construction Mode — persistent road blueprints, material lists and block-by-block guidance. 0.3.0 BETA.",
+  "description": "Road Building Studio — graphical road design, saved plans and manual block-by-block construction. 0.4.0 BETA.",
   "authors": ["Dejvax"],
   "license": "All-Rights-Reserved",
   "environment": "*",

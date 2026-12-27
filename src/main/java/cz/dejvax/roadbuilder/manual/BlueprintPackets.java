@@ -10,7 +10,7 @@ import java.util.*;
 
 public final class BlueprintPackets {
     public static final Gson JSON=new Gson();
-    public record Fragment(UUID id,UUID owner,String name,String dimension,int opacity,boolean visible,boolean selected,List<Blueprint.Entry> entries) {}
+    public record Fragment(UUID id,UUID owner,String name,String dimension,int opacity,boolean visible,boolean selected,List<Blueprint.Entry> entries,int viewMask) {}
     public record Page(UUID transfer,int index,int total,String json) implements CustomPacketPayload {
         public static final Type<Page> TYPE=new Type<>(RoadBlocks.id("blueprint_page"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Page> CODEC=StreamCodec.of((buf,p)->{

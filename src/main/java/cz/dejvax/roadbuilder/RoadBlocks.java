@@ -29,7 +29,7 @@ public final class RoadBlocks {
         register("traffic_island", false);
         register("median_strip", false);
         var toolKey = ResourceKey.create(Registries.ITEM, id("road_editor"));
-        TOOL = Registry.register(BuiltInRegistries.ITEM, toolKey, new Item(new Item.Properties().setId(toolKey).stacksTo(1)));
+        TOOL = Registry.register(BuiltInRegistries.ITEM, toolKey, new RoadDesignTool(new Item.Properties().setId(toolKey).stacksTo(1)));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(TOOL));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> BLOCKS.values().forEach(entries::accept));
     }

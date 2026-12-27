@@ -1,35 +1,29 @@
-Road Builder **0.3.0 BETA — Manual Construction Mode**.
+# Dejvax Road Builder 0.4.0 BETA — Road Building Studio
 
-Minecraft Java **26.3** · Fabric Loader **0.20.1+** · Fabric API **0.170.0+26.3** · Java **25+**.
+Kompletní přepracování ovládání pro ruční stavbu silnic. Road Design Tool
+otevírá grafické Studio se všemi vlastními rozpracovanými plány.
 
-- Ruční stavba podle uloženého projektu v Survival i Creative bez požadavku na OP.
-- Prostorový náhled skutečných modelů asfaltu, obrub, chodníků a značení.
-  V načtené oblasti do 64 bloků se zobrazuje každý potřebný chybějící blok bez expirace.
-- Vanilla i Road Builder materiály přes `/road palette`; přesné porovnání vlastností bloků.
-- HUD se zaměřeným blokem, požadovaným/skutečným stavem a souhrnem dokončení.
-- Soupis všech materiálů, zbývající blokové pozice, zvýraznění chyb a překážek.
-- Krytí náhledu 5–90 %, více současných projektů a uložení do světa včetně nastavení.
-- Dokončení se přepočítává ze světa; rozbitý hotový blok se vrátí mezi chybějící.
-- Automatická stavba 0.2.0 zůstává volitelná a vyžaduje Creative + OP úrovně 2.
+- Výběr začátku, konce a průjezdních bodů přímo ve světě.
+- GUI rozměrů vozovky, pruhů, chodníků a obrubníků.
+- Prohledávatelný výběr ikon vanilla i modových stavebních bloků.
+- Úprava zatáček, sklonů, křižovatek a kruhových objezdů.
+- Filtry plánovaných/chybějících/chybných bloků a krytí 5–90 %.
+- Materiálový seznam, zbývající množství, postup výstavby a HUD.
+- Přejmenování, úprava, pozastavení, skrytí a potvrzené odstranění plánů.
+- Uložené silnice 0.3.0 zůstávají zachovány; první změna vytvoří zálohu formátu 1.
+- Nové plány ukládají trasu i nastavení. Starší šablony umožňují přesné náhrady
+  materiálů bez odhadování chybějících bodů trasy.
+- Automatické pokládání, odstraňování, preview a undo byly odstraněny.
 
-Začni `/road`, vyber body a nastav geometrii. `/road project create Moje silnice`
-uloží šablonu a zobrazí trvalý náhled. `/road project materials` ukáže soupis,
-`/road project list` spravuje výběr a `/road project opacity 60` změní krytí.
+**Silnice stavíš ručně. Studio pouze ukazuje, kam patří který blok.**
 
-Šablona neumisťuje bloky za hráče. Vlastní bloky pokládáš i bouráš běžným způsobem.
-Paleta se vztahuje na další vytvářený projekt. Uloženou šablonu změna rozpracované
-trasy nepřepisuje. Všechny původní bloky a geometrické režimy jsou zachované.
+Instalace: Minecraft **26.3**, Java **25+**, Fabric Loader **0.20.1+** a
+Fabric API **0.170.0+26.3**. Distribuční JAR vlož do `mods` na klientu i serveru.
+Road Design Tool vyrob z železného ingotu a dvou tyček nebo použij `/road tool`.
 
-Limity: 16 projektů na hráče, 128 projektů na svět, 200 000 požadavků na projekt,
-500 000 požadavků celkem. Krytí náhledu a viditelnost se ukládají do souboru světa
-`dejvax-road-builder/projects.json`; zahrň jej do zálohy světa.
+Přílohy: `dejvax-road-builder-0.4.0-beta.jar` a `SHA256SUMS.txt`.
+Podrobný návod je v `docs/manual-construction.md` veřejného repozitáře.
 
-`SHA256SUMS.txt` ověřuje instalační JAR. Podrobný český návod je v README a
-`docs/manual-construction.md`. Vydání je v soukromém GitHub repozitáři;
-na CurseForge ani jiné katalogy se tímto automaticky nepublikuje.
-
-Ověření: 63 jednotkových testů, čtyři vlastní serverové GameTests a interní
-test Fabricu. Klientský GameTest ověřuje skutečné vykreslení, krytí 40/75 %,
-informace o zaměřené šabloně, dvě současné šablony a obnovení po opětovném
-otevření světa. Distribuční kontrola ověřuje klientský entrypoint i vyloučení
-testovacího modu a testovacích mixinů.
+Ověřeno: 66 JUnit testů, všechny 4 serverové GameTesty, skutečný klientský
+průchod Studiem včetně úpravy materiálu staršího plánu a opětovného otevření
+světa, 24 kompletních blokových assetů, 127 JSON souborů a distribuční JAR.

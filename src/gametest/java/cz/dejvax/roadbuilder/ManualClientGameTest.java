@@ -1,6 +1,9 @@
 package cz.dejvax.roadbuilder;
 
 import cz.dejvax.roadbuilder.client.RoadBuilderClient;
+import cz.dejvax.roadbuilder.client.StudioScreen;
+import cz.dejvax.roadbuilder.studio.StudioService;
+import net.minecraft.client.gui.components.EditBox;
 import cz.dejvax.roadbuilder.manual.*;
 import cz.dejvax.roadbuilder.road.*;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -50,6 +53,52 @@ public class ManualClientGameTest implements FabricClientGameTest {
             context.waitFor(mc->RoadBuilderClient.projectCount()==0,400);
             world.getServer().runOnServer(server->ManualConstruction.display(connection.getServerPlayer(),null,true));
             context.waitFor(mc->RoadBuilderClient.projectCount()==1,400);
+            world.getServer().runOnServer(server->{
+                var p=connection.getServerPlayer();p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(RoadBlocks.TOOL));
+                RoadBlocks.TOOL.use(p.level(),p,net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
+            context.waitFor(mc->mc.gui.screen() instanceof StudioScreen,200);
+            context.takeScreenshot("studio-project-list");
+            context.clickScreenButton("Nový plán");context.waitTicks(5);
+            context.clickScreenButton("Trasa (0 bodů)");context.clickScreenButton("Začátek");context.waitTicks(5);
+            world.getServer().runOnServer(server->{StudioService.click(connection.getServerPlayer(),new BlockPos(0,63,-4));StudioService.click(connection.getServerPlayer(),new BlockPos(14,63,-4));});
+            context.waitFor(mc->mc.gui.screen() instanceof StudioScreen&&StudioScreen.state.points().size()==2,200);
+            context.clickScreenButton("Návrh");context.clickScreenButton("Trasa (2 bodů)");context.clickScreenButton("Průjezdní bod");context.waitTicks(5);
+            world.getServer().runOnServer(server->{StudioService.click(connection.getServerPlayer(),new BlockPos(7,63,-2));StudioService.open(connection.getServerPlayer());});
+            context.waitFor(mc->mc.gui.screen() instanceof StudioScreen&&StudioScreen.state.points().size()==3,200);
+            context.clickScreenButton("Návrh");context.clickScreenButton("Šířky");context.takeScreenshot("studio-road-dimensions");
+            context.clickScreenButton("Návrh");context.clickScreenButton("Materiály");context.clickScreenButton("Asfalt");
+            setText(context,"minecraft:gray_concrete");context.waitTicks(5);context.takeScreenshot("studio-block-picker");context.clickScreenButton("");
+            context.waitFor(mc->"minecraft:gray_concrete".equals(StudioScreen.state.palette().get("asphalt")),200);
+            context.clickScreenButton("Návrh");setText(context,"Studio test");context.clickScreenButton("Uložit plán");
+            context.waitFor(mc->StudioScreen.state.projects().size()==3&&StudioScreen.state.editing()!=null,400);
+            context.waitFor(mc->RoadBuilderClient.projectCount()==2,400);
+            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();var project=ManualConstruction.selected(p);if(project.design()==null||project.design().routes().getLast().points().size()!=3||!project.materials().containsKey("minecraft:gray_concrete"))throw new AssertionError("Studio did not persist route and material");if(!p.level().getBlockState(new BlockPos(0,63,-4)).isAir())throw new AssertionError("Studio built a world block");});
+            context.clickScreenButton("Materiál / postup");context.waitTicks(5);context.takeScreenshot("studio-materials-and-progress");
+            context.clickScreenButton("Projekty");context.clickScreenButton("Přejmenovat");setText(context,"Studio renamed");context.clickScreenButton("Uložit název");
+            context.waitFor(mc->StudioScreen.state.projects().stream().anyMatch(p->p.name().equals("Studio renamed")),200);
+            context.clickScreenButton("Pozastavit");context.waitFor(mc->StudioScreen.state.projects().stream().anyMatch(p->p.name().equals("Studio renamed")&&p.paused()),200);
+            context.waitFor(mc->RoadBuilderClient.projectCount()==1,400);context.takeScreenshot("studio-paused-project");
+            context.clickScreenButton("Pokračovat");context.waitTicks(5);context.waitFor(mc->RoadBuilderClient.projectCount()==2,400);
+            context.clickScreenButton("Upravit");context.waitTicks(5);context.clickScreenButton("Trasa (3 bodů)");context.takeScreenshot("studio-edit-restored-route");
+            context.clickScreenButton("Projekty");context.clickScreenButton("Odstranit");context.clickScreenButton("Potvrdit smazání");
+            context.waitFor(mc->StudioScreen.state.projects().size()==2,200);context.clickScreenButton("Zavřít");
+            var legacySnapshot=new java.util.concurrent.atomic.AtomicReference<Blueprint>();
+            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();var old=ManualConstruction.store().find(p.getUUID(),"Vanilla projekt");var legacy=new Blueprint(old.id(),old.owner(),old.name(),old.dimension(),old.opacity(),old.visible(),old.entries());legacySnapshot.set(legacy);ManualConstruction.update(p,legacy);ManualConstruction.select(p,legacy.name());StudioService.open(p);});
+            context.waitFor(mc->mc.gui.screen() instanceof StudioScreen,200);context.clickScreenButton("Upravit");context.waitTicks(5);
+            context.clickScreenButton("Materiál / postup");context.waitTicks(5);
+            for(int page=0;page<16;page++){
+                boolean found=context.computeOnClient(mc->{String prefix=Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.GRAY).getName().getString();return mc.gui.screen().children().stream().anyMatch(c->c instanceof net.minecraft.client.gui.components.Button b&&b.getMessage().getString().startsWith(prefix));});
+                if(found)break;context.clickScreenButton(">");
+            }
+            context.takeScreenshot("studio-legacy-material-list");
+            context.runOnClient(mc->{String prefix=Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.GRAY).getName().getString();var button=mc.gui.screen().children().stream().filter(c->c instanceof net.minecraft.client.gui.components.Button b&&b.getMessage().getString().startsWith(prefix)).map(c->(net.minecraft.client.gui.components.Button)c).findFirst().orElseThrow();button.onPress(new net.minecraft.client.input.MouseButtonInfo(0,0));});
+            setText(context,"minecraft:stone_bricks");context.waitTicks(5);context.clickScreenButton("");context.waitTicks(5);
+            context.clickScreenButton("Návrh");context.clickScreenButton("Uložit plán");context.waitTicks(5);
+            world.getServer().runOnServer(server->{var p=connection.getServerPlayer();var old=legacySnapshot.get();var actual=ManualConstruction.store().find(p.getUUID(),old.name());if(actual.design()!=null||actual.entries().size()!=old.entries().size())throw new AssertionError("Legacy edit changed geometry");for(int i=0;i<old.entries().size();i++){var before=old.entries().get(i);var after=actual.entries().get(i);if(!before.position().equals(after.position())||!before.original().equals(after.original())||!after.state().equals(before.state().startsWith("minecraft:gray_concrete")?"minecraft:stone_bricks":before.state()))throw new AssertionError("Legacy edit lost exact original positions or states");}});
+            context.takeScreenshot("studio-legacy-material-edit");context.clickScreenButton("Zavřít");
+            world.getServer().runOnServer(server->ManualConstruction.select(connection.getServerPlayer(),"Ruční silnice"));
+            context.waitFor(mc->RoadBuilderClient.projectCount()==1,400);
         }
         try(var reopened=save.open()){
             context.waitFor(mc->RoadBuilderClient.projectCount()==1,400);
@@ -61,4 +110,5 @@ public class ManualClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("manual-roadbuilder-reopened-world");
         }
     }
+    private static void setText(ClientGameTestContext context,String value){context.runOnClient(mc->{var screen=mc.gui.screen();var box=screen.children().stream().filter(c->c instanceof EditBox).map(c->(EditBox)c).findFirst().orElseThrow();box.setValue(value);});}
 }

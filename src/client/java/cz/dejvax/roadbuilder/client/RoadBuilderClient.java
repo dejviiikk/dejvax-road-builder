@@ -48,6 +48,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
     public static int projectCount(){return PROJECTS.size();}
     public static String lookedInfo(){return looked;}
     @Override public void onInitializeClient(){
+        StudioScreen.register();
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Page.TYPE,(packet,context)->accept(packet));
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Progress.TYPE,(packet,context)->PROGRESS.put(packet.project(),packet.summary()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->clear());
@@ -55,7 +56,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
         LevelRenderEvents.COLLECT_SUBMITS.register(this::submit);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,RoadBlocks.id("manual_construction"),(graphics,delta)->hud(graphics));
     }
-    private static void clear(){PROJECTS.clear();PROGRESS.clear();STATES.clear();MODELS.clear();INCOMING.clear();HEADERS.clear();transfer=null;looked="";notice="";}
+    private static void clear(){PROJECTS.clear();PROGRESS.clear();STATES.clear();MODELS.clear();INCOMING.clear();HEADERS.clear();transfer=null;looked="";notice="";StudioScreen.state=null;}
     public static void accept(BlueprintPackets.Page packet){
         if(packet.index()==0){
             transfer=packet.transfer();nextPage=0;totalPages=packet.total();receivedEntries=0;INCOMING.clear();HEADERS.clear();
@@ -72,7 +73,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
             nextPage++;
             if(nextPage==totalPages){
                 for(var entry:HEADERS.entrySet()){
-                    var h=entry.getValue();var p=new Blueprint(h.id(),h.owner(),h.name(),h.dimension(),h.opacity(),h.visible(),INCOMING.get(entry.getKey()));
+                    var h=entry.getValue();var p=new Blueprint(h.id(),h.owner(),h.name(),h.dimension(),h.opacity(),h.visible(),INCOMING.get(entry.getKey()),null,false,h.viewMask());
                     Map<Long,List<Blueprint.Entry>> chunks=new HashMap<>();Set<Block> materials=new HashSet<>(RoadBlocks.BLOCKS.values());
                     for(var e:p.entries()){
                         chunks.computeIfAbsent(chunkKey(e.position().x()>>4,e.position().z()>>4),id->new ArrayList<>()).add(e);
@@ -125,9 +126,10 @@ public final class RoadBuilderClient implements ClientModInitializer {
                             looked=p.name()+" • "+pos.toShortString()+" • "+label(status)+"\nPožadováno: "+entry.state()+"\nVe světě: "+BlockStateParser.serialize(actual);
                         }
                     }
-                    if(status==Status.COMPLETE)continue;
+                    int bit=switch(status){case COMPLETE->1;case MISSING->2;case WRONG->4;case OBSTRUCTED->8;case UNLOADED->0;};
+                    if(entry.clear()&&status==Status.COMPLETE||((p.viewMask()&1)==0&&(p.viewMask()&bit)==0))continue;
                     if(!context.levelState().cameraRenderState.cullFrustum.isVisible(new AABB(pos)))continue;
-                    int color=status==Status.WRONG?0xffa52f:status==Status.OBSTRUCTED?0xff4545:0xffffff;
+                    int color=status==Status.COMPLETE?0x55aaff:status==Status.WRONG?0xffa52f:status==Status.OBSTRUCTED?0xff4545:0xffffff;
                     int[] tints=mc.getBlockColors().getTintSources(expected).stream().mapToInt(tint->tint.color(expected)).toArray();
                     ghosts.add(new Ghost(pos,entry.clear()?List.of():model(expected),status,color,p.opacity()/100f,tints));
                 }
@@ -168,9 +170,11 @@ public final class RoadBuilderClient implements ClientModInitializer {
     private static long chunkKey(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
     private static void hud(GuiGraphicsExtractor graphics){
         Minecraft mc=Minecraft.getInstance();if(mc.level==null)return;
-        if(PROJECTS.isEmpty()&&notice.isEmpty())return;
+        String picking=StudioScreen.state==null?"":StudioScreen.state.picking();
+        if(PROJECTS.isEmpty()&&notice.isEmpty()&&picking.isEmpty())return;
         int width=Math.min(440,graphics.guiWidth()-16),y=8;
         List<String> lines=new ArrayList<>();
+        if(!picking.isEmpty())lines.add("Road Design Tool: "+picking+" • pravé tlačítko na blok; Shift + pravé = menu");
         if(!notice.isEmpty())lines.add(notice);
         for(Project p:PROJECTS.values())if(p.selected){
             lines.add("Road Builder • "+p.blueprint.name()+" • krytí "+p.blueprint.opacity()+" %");

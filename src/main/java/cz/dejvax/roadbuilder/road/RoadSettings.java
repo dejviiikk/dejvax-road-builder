@@ -1,12 +1,14 @@
 package cz.dejvax.roadbuilder.road;
 
-public record RoadSettings(int width, int lanes, int sidewalk, Material material, Marking marking) {
+public record RoadSettings(int width, int lanes, int sidewalk, Material material, Marking marking, int curbs) {
+    public RoadSettings(int width,int lanes,int sidewalk,Material material,Marking marking){this(width,lanes,sidewalk,material,marking,sidewalk>0?1:0);}
     public enum Material { DARK, STANDARD, LIGHT }
     public enum Marking { WHITE, YELLOW, NONE }
     public RoadSettings {
         if (width < 3 || width > 21) throw new IllegalArgumentException("Šířka musí být 3–21 bloků.");
         if (lanes < 1 || lanes > 4 || width < lanes * 2) throw new IllegalArgumentException("Každý pruh potřebuje alespoň 2 bloky (1–4 pruhy).");
         if (sidewalk < 0 || sidewalk > 6) throw new IllegalArgumentException("Chodník musí mít šířku 0–6 bloků.");
+        if (curbs < 0 || curbs > 3) throw new IllegalArgumentException("Obruba musí mít šířku 0–3 bloky.");
         if (material == null || marking == null) throw new IllegalArgumentException("Chybí materiál nebo značení.");
     }
     public static RoadSettings preset(String name) {

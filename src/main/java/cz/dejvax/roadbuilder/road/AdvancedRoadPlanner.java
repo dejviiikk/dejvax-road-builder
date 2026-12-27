@@ -30,7 +30,7 @@ public final class AdvancedRoadPlanner {
         Map<XZ,Edge> exterior=new HashMap<>();
         for(var entry:core.entrySet()) {
             Candidate c=entry.getValue(); XZ p=entry.getKey();
-            int reach=c.settings.sidewalk()==0?1:c.settings.sidewalk()+1;
+            int reach=Math.max(1,c.settings.sidewalk()+c.settings.curbs());
             for(int dx=-reach;dx<=reach;dx++) for(int dz=-reach;dz<=reach;dz++) {
                 double distance=Math.hypot(dx,dz); if(distance>reach+0.01)continue;
                 XZ q=new XZ(p.x+dx,p.z+dz);
@@ -44,7 +44,7 @@ public final class AdvancedRoadPlanner {
         for(var entry:core.entrySet()) if(!inIsland(entry.getKey(),islands)) result.add(entry.getValue().cell);
         for(var entry:exterior.entrySet()) {
             XZ p=entry.getKey();Edge e=entry.getValue();Candidate c=e.source;
-            Surface surface=c.settings.sidewalk()==0?Surface.SHOULDER:e.distance<=1.01?Surface.CURB:Surface.SIDEWALK;
+            Surface surface=e.distance<=c.settings.curbs()+0.01?Surface.CURB:c.settings.sidewalk()>0?Surface.SIDEWALK:Surface.SHOULDER;
             result.add(new Cell(new Point(p.x,c.cell.point().y(),p.z),surface,c.cell.heading(),c.cell.material()));
         }
         for(Island island:islands) for(int x=(int)Math.floor(island.center.x-island.radius);x<=island.center.x+island.radius;x++) {
