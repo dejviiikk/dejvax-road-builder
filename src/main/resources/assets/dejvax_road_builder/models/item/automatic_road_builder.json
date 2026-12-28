@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dejvax_road_builder:item/road_editor"
+  }
+}

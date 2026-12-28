@@ -26,7 +26,7 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
     }
     private void runScenario(ClientGameTestContext context) throws Exception {
         AtomicInteger requests = new AtomicInteger(), status = new AtomicInteger(200);
-        AtomicReference<String> body = new AtomicReference<>(catalog("0.4.2-beta", "26.3"));
+        AtomicReference<String> body = new AtomicReference<>(catalog("0.5.1-beta", "26.3"));
         var fixture = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         fixture.createContext("/updates", exchange -> { requests.incrementAndGet(); byte[] bytes = body.get().getBytes(StandardCharsets.UTF_8); exchange.sendResponseHeaders(status.get(), bytes.length); exchange.getResponseBody().write(bytes); exchange.close(); });
         fixture.start();
@@ -41,9 +41,9 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
                 var screen = new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false); mc.gui.setScreen(screen);
                 if (!screen.setSelectedTab(RoadBlocks.TAB)) throw new AssertionError("Custom creative tab not selectable");
                 List<Item> actual = RoadBlocks.TAB.getDisplayItems().stream().map(ItemStack::getItem).toList();
-                if (!actual.equals(RoadBlocks.creativeItems()) || actual.size() != RoadBlocks.BLOCKS.size() + 1 || actual.getFirst() != RoadBlocks.TOOL)
+                if (!actual.equals(RoadBlocks.creativeItems()) || actual.size() != RoadBlocks.BLOCKS.size() + 2 || actual.getFirst() != RoadBlocks.TOOL)
                     throw new AssertionError("Creative tab has missing, duplicated or unordered items");
-                Set<Item> registered = new HashSet<>(); registered.add(RoadBlocks.TOOL); RoadBlocks.BLOCKS.values().forEach(b -> registered.add(b.asItem()));
+                Set<Item> registered = new HashSet<>(); registered.add(RoadBlocks.TOOL); registered.add(RoadBlocks.AUTOMATIC_TOOL); RoadBlocks.BLOCKS.values().forEach(b -> registered.add(b.asItem()));
                 if (!new HashSet<>(actual).equals(registered)) throw new AssertionError("Not every registered block is available");
                 for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
                     var id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
@@ -61,7 +61,7 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
                 var screen = (CreativeModeInventoryScreen) mc.gui.screen(); screen.setSelectedTab(CreativeModeTabs.searchTab());
             });
             context.getInput().typeChars("dejvax_road_builder:");
-            context.waitFor(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().items.size() == RoadBlocks.BLOCKS.size() + 1, 200);
+            context.waitFor(mc -> ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu().items.size() == RoadBlocks.BLOCKS.size() + 2, 200);
             context.waitTicks(5); context.takeScreenshot("041-creative-global-search");
             world.getServer().runOnServer(server -> {
                 try (var input = getClass().getResourceAsStream("/fixtures/road-builder-0.4.0-projects.json")) {
@@ -115,7 +115,7 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
             status.set(503); context.clickScreenButton("roadbuilder.update.check");
             context.waitFor(mc -> checkerRef.get().session().status() == UpdateCheckSession.Status.FAILED, 200);
             context.takeScreenshot("041-update-service-unavailable");
-            status.set(200); body.set(catalog("0.4.2-beta", "26.3")); context.clickScreenButton("roadbuilder.update.check");
+            status.set(200); body.set(catalog("0.5.1-beta", "26.3")); context.clickScreenButton("roadbuilder.update.check");
             context.waitFor(mc -> checkerRef.get().session().status() == UpdateCheckSession.Status.AVAILABLE, 200);
             context.runOnClient(mc -> { checkerRef.get().tick(mc); long count = ((ChatMessagesAccessor) mc.gui.hud.getChat()).roadbuilder$messages().stream().filter(m -> m.content().getString().startsWith("[Dejvax Road Builder]")).count(); if (count != 1) throw new AssertionError("Manual checks repeated notification"); mc.gui.setScreen(null); });
         } finally { fixture.stop(0); Files.deleteIfExists(config); Files.deleteIfExists(config.getParent()); }

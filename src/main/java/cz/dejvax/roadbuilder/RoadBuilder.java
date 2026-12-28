@@ -13,6 +13,12 @@ public final class RoadBuilder implements ModInitializer {
     public static final String ID = "dejvax_road_builder";
     @Override public void onInitialize() {
         RoadBlocks.initialize();
+        cz.dejvax.roadbuilder.automatic.AutomaticService.initialize();
+        cz.dejvax.roadbuilder.automatic.AutomaticPackets.register();
+        ServerTickEvents.END_SERVER_TICK.register(cz.dejvax.roadbuilder.automatic.AutomaticService::tick);
+        ServerLifecycleEvents.SERVER_STARTED.register(cz.dejvax.roadbuilder.automatic.AutomaticService::start);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> cz.dejvax.roadbuilder.automatic.AutomaticService.reset());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->cz.dejvax.roadbuilder.automatic.AutomaticService.disconnected(handler.player.getUUID()));
         BlueprintPackets.register();
         cz.dejvax.roadbuilder.studio.StudioPackets.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {RoadCommands.register(dispatcher);ManualCommands.register(dispatcher,registry);});
@@ -22,6 +28,10 @@ public final class RoadBuilder implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->ManualConstruction.sync(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{ManualConstruction.disconnected(handler.player.getUUID());cz.dejvax.roadbuilder.studio.StudioService.disconnected(handler.player.getUUID());});
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (player.getItemInHand(hand).is(RoadBlocks.AUTOMATIC_TOOL)) {
+                if (player instanceof ServerPlayer p) cz.dejvax.roadbuilder.automatic.AutomaticService.open(p);
+                return InteractionResult.SUCCESS;
+            }
             if (!player.getItemInHand(hand).is(RoadBlocks.TOOL)) return InteractionResult.PASS;
             if (player instanceof ServerPlayer serverPlayer) {
                 try {
