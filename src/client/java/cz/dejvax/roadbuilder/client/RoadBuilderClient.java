@@ -40,7 +40,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
         var p=new Blueprint(new UUID(0,5),new UUID(0,5),"Automatic Road Builder",dimension,40,true,entries).filter(15);
         Map<Long,List<Blueprint.Entry>> chunks=new HashMap<>();Set<Block> materials=new HashSet<>();
         for(var e:entries){chunks.computeIfAbsent(chunkKey(e.position().x()>>4,e.position().z()>>4),id->new ArrayList<>()).add(e);materials.add(state(e.state()).getBlock());}
-        automatic=new Project(p,false,chunks,materials);
+        automatic=new Project(p,true,chunks,materials);
     }
     private static final Map<UUID,BlueprintProgress.Summary> PROGRESS=new HashMap<>();
     private static final Map<String,BlockState> STATES=new HashMap<>();
@@ -53,6 +53,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
     private static String looked="",notice="";
     public static long renderedFrames;
     public static int lastGhostCount;
+    public static int lastOutlineCount;
     public static int projectCount(){return PROJECTS.size();}
     public static String lookedInfo(){return looked;}
     @Override public void onInitializeClient(){
@@ -120,7 +121,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
         double closest=Double.POSITIVE_INFINITY;
         String dimension=level.dimension().identifier().toString();
         int cx=(int)Math.floor(camera.x)>>4,cz=(int)Math.floor(camera.z)>>4;
-        List<Project> visibleProjects=new ArrayList<>(PROJECTS.values());if(automatic!=null)visibleProjects.add(automatic);
+        List<Project> visibleProjects=automatic!=null?List.of(automatic):PROJECTS.values().stream().filter(Project::selected).toList();
         for(Project project:visibleProjects){
             Blueprint p=project.blueprint;if(!p.visible()||!p.dimension().equals(dimension))continue;
             for(int x=cx-4;x<=cx+4;x++)for(int z=cz-4;z<=cz+4;z++){
@@ -130,6 +131,8 @@ public final class RoadBuilderClient implements ClientModInitializer {
                     if(pos.distToCenterSqr(camera)>64*64||!level.hasChunkAt(pos))continue;
                     BlockState expected=state(entry.state()),actual=level.getBlockState(pos);
                     Status status=BlueprintProgress.classify(true,entry.clear(),actual.equals(expected),actual.isAir(),actual.canBeReplaced(),project.materials.contains(actual.getBlock())||!actual.equals(state(entry.original())));
+                    // Existing terrain is the expected support for an automatic surface, not a conflict.
+                    if(project==automatic){if(entry.clear()||actual.equals(expected))continue;status=Status.MISSING;}
                     if(!entry.clear()||status==Status.OBSTRUCTED){
                         Optional<Vec3> hit=new AABB(pos).clip(start,end);
                         if(hit.isPresent()&&hit.get().distanceToSqr(start)<closest){
@@ -146,7 +149,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
                 }
             }
         }
-        context.levelState().setData(FRAME,List.copyOf(ghosts));lastGhostCount=ghosts.size();
+        context.levelState().setData(FRAME,List.copyOf(ghosts));lastGhostCount=ghosts.size();lastOutlineCount=(int)ghosts.stream().filter(g->g.status==Status.WRONG||g.status==Status.OBSTRUCTED).count();
         if(looked.isEmpty()&&mc.hitResult instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK){
             BlockState actual=level.getBlockState(hit.getBlockPos());
             looked="Blok: "+BlockStateParser.serialize(actual)+" • "+hit.getBlockPos().toShortString();

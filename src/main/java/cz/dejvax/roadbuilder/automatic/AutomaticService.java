@@ -28,6 +28,7 @@ public final class AutomaticService {
     private static BuildHistory history;private static String error="";private static Transaction transaction;private static int ticks;
     private static final class Session {
         ServerLevel level;int size=512,x,z,cursor,materialCursor;int[] heights;byte[] kinds;long seed;
+        cz.dejvax.roadbuilder.road.RoadSettings.Material material=cz.dejvax.roadbuilder.road.RoadSettings.Material.STANDARD;byte[] recognition;
         String phase="idle",message="ready";CompletableFuture<Proposal> planning;Proposal proposal;List<Blueprint.Entry> entries=new ArrayList<>();
         ArrayDeque<AutomaticPackets.Preview> pages=new ArrayDeque<>();Set<ChunkPos> tickets=new HashSet<>();List<ChunkPos> loadQueue=List.of();int loadCursor;CompletableFuture<?> loading;boolean loadApproved;long last;
     }
@@ -53,6 +54,7 @@ public final class AutomaticService {
         try{
             require(p);
             switch(a.op()){
+                case "material"->{idle(s);try{s.material=cz.dejvax.roadbuilder.road.RoadSettings.Material.valueOf(a.id());}catch(RuntimeException e){throw new IllegalArgumentException("invalid");}clearPreview(p,s);s.phase="idle";s.message="ready";s.proposal=null;}
                 case "size"->{idle(s);if(!Set.of(128,256,512).contains(a.size()))throw new IllegalArgumentException("invalid");release(s);s.size=a.size();clearPreview(p,s);s.phase="idle";s.proposal=null;s.kinds=null;s.heights=null;s.cursor=0;}
                 case "scan","regenerate"->{idle(s);scan(p,s);}
                 case "load"->{if(transaction!=null&&!transaction.build.owner().equals(p.getUUID()))throw new IllegalArgumentException("busy");approveLoad(p,s);}
@@ -89,17 +91,19 @@ public final class AutomaticService {
     private static byte classify(ServerLevel level,BlockPos pos){
         if(level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))return OBSTACLE;
         BlockState state=level.getBlockState(pos);if(!state.getFluidState().isEmpty())return WATER;
-        if(!clearance(level,pos)||state.hasBlockEntity()||(!surfaceGround(state)&&!road(state)))return OBSTACLE;
+        if(!clearance(level,pos)||state.hasBlockEntity()||(!surfaceGround(state)&&!road(state)&&!vanillaCandidate(state)))return OBSTACLE;
         // No excavation, filling, tree removal or replacement of manufactured support blocks.
         for(int depth=1;depth<=6;depth++){
             BlockState below=level.getBlockState(pos.below(depth));
             if(below.is(Blocks.BEDROCK))break;
             if(!below.getFluidState().isEmpty()||below.hasBlockEntity()||(!ground(below)&&!road(below)))return OBSTACLE;
         }
+        if(vanillaCandidate(state))return UNCERTAIN;
         if(RoadBlocks.carriageway(state))return ROAD;
         if(road(state)&&!state.is(RoadBlocks.BLOCKS.get("curb"))&&!state.is(RoadBlocks.BLOCKS.get("sidewalk_tiles"))&&!state.is(RoadBlocks.BLOCKS.get("shoulder")))return OBSTACLE;
         return FREE;
     }
+    private static boolean vanillaCandidate(BlockState state){return state.is(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.BLACK))||state.is(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.GRAY));}
     private static void sample(Session s){
         long deadline=System.nanoTime()+2_000_000L;int budget=512;
         while(s.cursor<s.kinds.length&&budget-->0&&System.nanoTime()<deadline){
@@ -109,7 +113,12 @@ public final class AutomaticService {
             int y=surfaceHeight(s.level,x,z);pos=new BlockPos(x,y,z);s.heights[i]=y;s.kinds[i]=classify(s.level,pos);
             if(s.kinds[i]==FREE||s.kinds[i]==ROAD){for(var d:Direction.Plane.HORIZONTAL){int ny=surfaceHeight(s.level,x+d.getStepX(),z+d.getStepZ());if(ny!=Integer.MIN_VALUE&&Math.abs(ny-y)>1){s.kinds[i]=STEEP;break;}}}
         }
-        if(s.cursor==s.kinds.length){s.phase="planning";s.message="planning";Terrain t=new Terrain(s.x,s.z,s.size,s.heights,s.kinds);long seed=s.seed;s.planning=CompletableFuture.supplyAsync(()->propose(t,seed));}
+        if(s.cursor==s.kinds.length){
+            s.phase="planning";s.message="planning";int[] heights=s.heights.clone();byte[] kinds=s.kinds.clone();long seed=s.seed;
+            int size=s.size,x=s.x,z=s.z;var material=s.material;
+            s.planning=CompletableFuture.supplyAsync(()->{VanillaRoadDetector.recognize(size,heights,kinds);return propose(new Terrain(x,z,size,heights,kinds),seed,material);});
+            s.recognition=kinds;
+        }
     }
     private static int surfaceHeight(ServerLevel level,int x,int z){
         var chunk=level.getChunkSource().getChunkNow(x>>4,z>>4);if(chunk==null)return Integer.MIN_VALUE;
@@ -122,10 +131,13 @@ public final class AutomaticService {
     private static void prepare(Session s){
         int budget=256;while(budget-->0&&s.materialCursor<s.proposal.cells().size()){
             var cell=s.proposal.cells().get(s.materialCursor++);var q=cell.point();BlockPos pos=new BlockPos(q.x(),q.y(),q.z());
-            if(s.level.getChunkSource().getChunkNow(q.x()>>4,q.z()>>4)==null||!(classify(s.level,pos)==FREE||classify(s.level,pos)==ROAD)){s.entries.clear();s.phase="idle";s.message="changed";return;}
-            BlockState old=s.level.getBlockState(pos),target=RoadBlocks.carriageway(old)?old:RoadBlocks.state(cell,SETTINGS);
+            if(s.level.getChunkSource().getChunkNow(q.x()>>4,q.z()>>4)==null){s.entries.clear();s.phase="idle";s.message="changed";release(s);return;}
+            byte kind=classify(s.level,pos);int index=(q.z()-s.z)*s.size+q.x()-s.x;
+            boolean recognized=kind==UNCERTAIN&&s.kinds[index]==ROAD;
+            if(!(kind==FREE||kind==ROAD||recognized)){s.entries.clear();s.phase="idle";s.message="changed";release(s);return;}
+            BlockState old=s.level.getBlockState(pos),target=RoadBlocks.carriageway(old)||recognized?old:RoadBlocks.state(cell,SETTINGS);
             BlockState plant=s.level.getBlockState(pos.above());
-            if(vegetation(plant))s.entries.add(new Blueprint.Entry(new Blueprint.Position(q.x(),q.y()+1,q.z()),"minecraft:air",Blueprint.Role.CLEARANCE,BlockStateParser.serialize(plant)));
+            if(!recognized&&vegetation(plant))s.entries.add(new Blueprint.Entry(new Blueprint.Position(q.x(),q.y()+1,q.z()),"minecraft:air",Blueprint.Role.CLEARANCE,BlockStateParser.serialize(plant)));
             s.entries.add(new Blueprint.Entry(new Blueprint.Position(q.x(),q.y(),q.z()),BlockStateParser.serialize(target),Blueprint.Role.SURFACE,BlockStateParser.serialize(old)));
             if(s.entries.size()>40000){s.entries.clear();s.phase="idle";s.message="no_route";release(s);return;}
         }
@@ -197,7 +209,8 @@ public final class AutomaticService {
                 if(s.phase.equals("loading"))loadTick(s);
                 else if(s.phase.equals("scanning")&&scanSlots-->0)sample(s);
                 else if(s.phase.equals("planning")&&s.planning.isDone()){
-                    s.proposal=s.planning.join();s.phase=s.proposal.cells().isEmpty()?"idle":"preparing";s.message=s.proposal.cells().isEmpty()?"no_route":"preparing";
+                    s.proposal=s.planning.join();s.kinds=s.recognition;s.phase=s.proposal.cells().isEmpty()?"idle":"preparing";s.message=s.proposal.cells().isEmpty()?"no_route":"preparing";
+                    if(s.proposal.cells().isEmpty())release(s);
                 }else if(s.phase.equals("preparing"))prepare(s);
                 if(ServerPlayNetworking.canSend(p,AutomaticPackets.Preview.TYPE))for(int n=0;n<2&&!s.pages.isEmpty();n++)ServerPlayNetworking.send(p,s.pages.remove());
                 if(ticks%20==0)send(p,s,false);
@@ -205,13 +218,16 @@ public final class AutomaticService {
         }
     }
     public static AutomaticPackets.State state(ServerPlayer p){
-        Session s=session(p);int[] counts=new int[6];byte[] map=new byte[64*64];
-        if(s.kinds!=null){for(byte k:s.kinds)counts[k]++;for(int z=0;z<64;z++)for(int x=0;x<64;x++)map[z*64+x]=s.kinds[(z*s.size/64)*s.size+x*s.size/64];}
-        if(s.proposal!=null)for(var cell:s.proposal.cells()){int x=(cell.point().x()-s.x)*64/s.size,z=(cell.point().z()-s.z)*64/s.size;if(x>=0&&z>=0&&x<64&&z<64)map[z*64+x]=6;}
+        Session s=session(p);int[] counts=new int[8];byte[] map=new byte[64*64];
+        if(s.kinds!=null){
+            int[] priority={1,0,6,3,4,2,0,5};Arrays.fill(map,FREE);
+            for(int i=0;i<s.kinds.length;i++){byte k=s.kinds[i];counts[k]++;int pixel=(i/s.size*64/s.size)*64+(i%s.size*64/s.size);if(priority[k]>priority[map[pixel]])map[pixel]=k;}
+        }
+        if(s.proposal!=null&&Set.of("preparing","preview","building").contains(s.phase))for(var cell:s.proposal.cells()){int x=(cell.point().x()-s.x)*64/s.size,z=(cell.point().z()-s.z)*64/s.size;if(x>=0&&z>=0&&x<64&&z<64&&map[z*64+x]!=ROAD)map[z*64+x]=6;}
         List<AutomaticPackets.History> rows=history==null?List.of():history.owned(p.getUUID()).stream().map(b->new AutomaticPackets.History(b.id(),b.status(),b.entries().size(),b.dimension())).toList();
         int progress=s.phase.equals("loading")?s.loadCursor:s.cursor,total=s.phase.equals("loading")?s.loadQueue.size():s.size*s.size;
         if(transaction!=null&&transaction.build.owner().equals(p.getUUID())){progress=transaction.reverse?transaction.build.entries().size()-transaction.cursor-1:transaction.cursor;total=transaction.build.entries().size();}
-        return new AutomaticPackets.State(s.size,s.x,s.z,s.phase,error.isEmpty()?s.message:error,progress,total,s.entries.size(),s.proposal==null?0:s.proposal.connectedRoads(),counts,map,rows);
+        return new AutomaticPackets.State(s.size,s.x,s.z,s.phase,error.isEmpty()?s.message:error,progress,total,s.entries.size(),s.proposal==null?0:s.proposal.connectedRoads(),counts,map,rows,s.material.name());
     }
     private static void send(ServerPlayer p,Session s,boolean open){if(ServerPlayNetworking.canSend(p,AutomaticPackets.View.TYPE))ServerPlayNetworking.send(p,new AutomaticPackets.View(BlueprintPackets.JSON.toJson(state(p)),open));}
     private AutomaticService(){}
