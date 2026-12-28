@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 BETA — 2026-12-28
+
+Automatic Road Builder.
+
+- Nový samostatný kreativní nástroj a CZ/EN menu bez označování bodů.
+- Oblast 128 / 256 / 512; výchozí 512 × 512 kolem hráče.
+- Postupný sken výšky, sklonu, tekutin, silnic, překážek a volných ploch.
+- Lokální propojený graf s napojením na existující modovou vozovku přes RoadPlanner / AdvancedRoadPlanner.
+- Mapa terénu a sítě, prostorový náhled, jiný návrh a ruční stavba podle náhledu.
+- Potvrzená automatická stavba asfaltu, obrub, chodníků a značení v serverových dávkách.
+- Creative + OP 2 / singleplayer vlastník; vlastní trvalá historie, Undo/Redo, zrušení a rollback.
+- Atomický zápis záměru před změnou, obnova přerušené stavby, zachování cizích změn bloků.
+- Neznámé chunky se nikdy nepovažují za prázdné; asynchronní načítání až po samostatném potvrzení.
+- Konzervativní vynechání vody, stavebních překážek, odkrytého kamene, dutin a složitých svahů.
+- Původní ruční projekty a Survival, 24 bloků, updater a kreativní kategorie zachované.
+- Nové jednotkové a skutečné klientské testy celého průchodu včetně obnovy historie.
+
+
 ## 0.4.1 BETA — 2026-12-27
 
 Update Checker & Creative Inventory.

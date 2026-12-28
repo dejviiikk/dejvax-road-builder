@@ -15,6 +15,14 @@ def verify():
         json.loads(path.read_text(encoding='utf-8'))
     blocks = list((RES / f'assets/{MOD}/blockstates').glob('*.json'))
     assert len(blocks) == 24
+    languages = [json.loads((RES / f'assets/{MOD}/lang/{lang}.json').read_text(encoding='utf-8')) for lang in ['cs_cz', 'en_us']]
+    auto_keys = [{key for key in entries if key.startswith('roadbuilder.auto.')} for entries in languages]
+    assert auto_keys[0] == auto_keys[1] and len(auto_keys[0]) >= 50, 'Incomplete automatic UI translation'
+    for entries in languages:
+        assert f'item.{MOD}.automatic_road_builder' in entries
+    definition = json.loads((RES / f'assets/{MOD}/items/automatic_road_builder.json').read_text())
+    assert definition['model']['model'] == f'{MOD}:item/automatic_road_builder'
+    assert (RES / f'assets/{MOD}/models/item/automatic_road_builder.json').is_file()
     for block in blocks:
         name = block.stem
         for related in [f'assets/{MOD}/models/block/{name}.json', f'assets/{MOD}/items/{name}.json',
@@ -47,6 +55,9 @@ def verify():
         assert 'cz/dejvax/roadbuilder/client/RoadBuilderClient.class' in names
         assert 'cz/dejvax/roadbuilder/client/ClientUpdateChecker.class' in names
         assert 'cz/dejvax/roadbuilder/update/UpdateCatalog.class' in names
+        assert 'cz/dejvax/roadbuilder/automatic/AutomaticService.class' in names
+        assert 'cz/dejvax/roadbuilder/automatic/BuildHistory.class' in names
+        assert 'cz/dejvax/roadbuilder/client/AutomaticScreen.class' in names
         assert metadata['entrypoints']['client'] == ['cz.dejvax.roadbuilder.client.RoadBuilderClient']
         assert not any('GameTest' in n or 'dejvax_road_builder_test' in n or 'cz/dejvax/roadbuilder/test/' in n or 'test.client.mixins' in n for n in names)
         assert not any(n.startswith(('saves/', 'run/', '.env', 'logs/')) for n in names)

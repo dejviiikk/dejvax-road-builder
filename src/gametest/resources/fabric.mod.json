@@ -5,5 +5,5 @@
   "name": "Dejvax Road Builder Integration Tests",
   "environment": "*",
   "mixins": [{"config":"roadbuilder-test.client.mixins.json","environment":"client"}],
-  "entrypoints": {"fabric-gametest": ["cz.dejvax.roadbuilder.RoadGameTests", "cz.dejvax.roadbuilder.ManualGameTests"], "fabric-client-gametest": ["cz.dejvax.roadbuilder.InventoryUpdateClientGameTest", "cz.dejvax.roadbuilder.ManualClientGameTest"]}
+  "entrypoints": {"fabric-gametest": ["cz.dejvax.roadbuilder.RoadGameTests", "cz.dejvax.roadbuilder.ManualGameTests"], "fabric-client-gametest": ["cz.dejvax.roadbuilder.AutomaticClientGameTest", "cz.dejvax.roadbuilder.InventoryUpdateClientGameTest", "cz.dejvax.roadbuilder.ManualClientGameTest"]}
 }

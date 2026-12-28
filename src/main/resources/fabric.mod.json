@@ -3,7 +3,7 @@
   "id": "dejvax_road_builder",
   "version": "${version}",
   "name": "Dejvax Road Builder",
-  "description": "Road Building Studio — manual road construction, a dedicated creative tab and compatible update notifications. 0.4.1 BETA.",
+  "description": "Automatic Road Builder — local terrain analysis, connected street proposals, world previews and safe batched construction with Undo/Redo. Includes the original manual Studio and updater. 0.5.0 BETA.",
   "authors": ["Dejvax"],
   "license": "All-Rights-Reserved",
   "environment": "*",

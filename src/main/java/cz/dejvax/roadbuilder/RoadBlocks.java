@@ -16,6 +16,7 @@ import java.util.*;
 public final class RoadBlocks {
     public static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
     public static Item TOOL;
+    public static Item AUTOMATIC_TOOL;
     public static CreativeModeTab TAB;
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(RoadBuilder.ID, path); }
     public static void initialize() {
@@ -32,6 +33,8 @@ public final class RoadBlocks {
         register("median_strip", false);
         var toolKey = ResourceKey.create(Registries.ITEM, id("road_editor"));
         TOOL = Registry.register(BuiltInRegistries.ITEM, toolKey, new RoadDesignTool(new Item.Properties().setId(toolKey).stacksTo(1)));
+        var automaticKey = ResourceKey.create(Registries.ITEM, id("automatic_road_builder"));
+        AUTOMATIC_TOOL = Registry.register(BuiltInRegistries.ITEM, automaticKey, new cz.dejvax.roadbuilder.automatic.AutomaticTool(new Item.Properties().setId(automaticKey).stacksTo(1)));
         TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("road_builder"),
             FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.dejvax_road_builder"))
@@ -42,6 +45,7 @@ public final class RoadBlocks {
     public static List<Item> creativeItems() {
         LinkedHashSet<Item> ordered = new LinkedHashSet<>();
         ordered.add(TOOL);
+        ordered.add(AUTOMATIC_TOOL);
         for (String kind : List.of("asphalt", "white_marking", "yellow_marking", "stop_line", "crosswalk", "turn_arrow"))
             for (String shade : List.of("dark", "standard", "light")) ordered.add(BLOCKS.get(kind + "_" + shade).asItem());
         for (String kind : List.of("curb", "sidewalk_tiles", "shoulder", "storm_drain", "traffic_island", "median_strip"))

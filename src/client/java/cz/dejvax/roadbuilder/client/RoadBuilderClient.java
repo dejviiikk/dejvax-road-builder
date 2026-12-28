@@ -34,6 +34,14 @@ public final class RoadBuilderClient implements ClientModInitializer {
     private record Ghost(BlockPos pos,List<BakedQuad> quads,Status status,int color,float alpha,int[] tints) {}
     private static final RenderStateDataKey<List<Ghost>> FRAME=RenderStateDataKey.create(()->"road_builder_blueprints");
     private static final Map<UUID,Project> PROJECTS=new LinkedHashMap<>();
+    private static Project automatic;
+    public static void automaticPreview(String dimension,List<Blueprint.Entry> entries){
+        if(entries.isEmpty()){automatic=null;return;}
+        var p=new Blueprint(new UUID(0,5),new UUID(0,5),"Automatic Road Builder",dimension,40,true,entries).filter(15);
+        Map<Long,List<Blueprint.Entry>> chunks=new HashMap<>();Set<Block> materials=new HashSet<>();
+        for(var e:entries){chunks.computeIfAbsent(chunkKey(e.position().x()>>4,e.position().z()>>4),id->new ArrayList<>()).add(e);materials.add(state(e.state()).getBlock());}
+        automatic=new Project(p,false,chunks,materials);
+    }
     private static final Map<UUID,BlueprintProgress.Summary> PROGRESS=new HashMap<>();
     private static final Map<String,BlockState> STATES=new HashMap<>();
     private static final Map<BlockState,List<BakedQuad>> MODELS=new HashMap<>();
@@ -50,6 +58,7 @@ public final class RoadBuilderClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         ClientUpdateChecker.initialize();
         StudioScreen.register();
+        AutomaticScreen.register();
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Page.TYPE,(packet,context)->accept(packet));
         ClientPlayNetworking.registerGlobalReceiver(BlueprintPackets.Progress.TYPE,(packet,context)->PROGRESS.put(packet.project(),packet.summary()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->clear());
@@ -111,7 +120,8 @@ public final class RoadBuilderClient implements ClientModInitializer {
         double closest=Double.POSITIVE_INFINITY;
         String dimension=level.dimension().identifier().toString();
         int cx=(int)Math.floor(camera.x)>>4,cz=(int)Math.floor(camera.z)>>4;
-        for(Project project:PROJECTS.values()){
+        List<Project> visibleProjects=new ArrayList<>(PROJECTS.values());if(automatic!=null)visibleProjects.add(automatic);
+        for(Project project:visibleProjects){
             Blueprint p=project.blueprint;if(!p.visible()||!p.dimension().equals(dimension))continue;
             for(int x=cx-4;x<=cx+4;x++)for(int z=cz-4;z<=cz+4;z++){
                 var entries=project.chunks.get(chunkKey(x,z));if(entries==null)continue;
