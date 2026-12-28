@@ -5,7 +5,7 @@ import java.util.*;
 
 /** Local, deterministic graph growth over an immutable, completely sampled terrain snapshot. */
 public final class AutomaticPlanner {
-    public static final byte UNKNOWN=0, FREE=1, ROAD=2, WATER=3, OBSTACLE=4, STEEP=5;
+    public static final byte UNKNOWN=0, FREE=1, ROAD=2, WATER=3, OBSTACLE=4, STEEP=5, UNCERTAIN=7;
     public record Terrain(int x,int z,int size,int[] heights,byte[] kinds) {
         public Terrain { heights=heights.clone();kinds=kinds.clone();if(heights.length!=size*size||kinds.length!=heights.length)throw new IllegalArgumentException("terrain"); }
         public int index(int wx,int wz){int dx=wx-x,dz=wz-z;return dx<0||dz<0||dx>=size||dz>=size?-1:dz*size+dx;}
@@ -19,6 +19,10 @@ public final class AutomaticPlanner {
     private static final RoadOptions OPTIONS=RoadOptions.defaults().with("curve",0).with("max_grade",12).with("foundation",0);
 
     public static Proposal propose(Terrain t,long seed) {
+        return propose(t,seed,RoadSettings.Material.STANDARD);
+    }
+    public static Proposal propose(Terrain t,long seed,RoadSettings.Material material) {
+        RoadSettings settings=new RoadSettings(7,2,2,material,RoadSettings.Marking.WHITE,1);
         // Anchor the lattice directly on a detected road, otherwise on safe land nearest the player.
         Node anchor=null;double best=Double.MAX_VALUE;
         for(int z=t.z+8;z<t.z+t.size-8;z++)for(int x=t.x+8;x<t.x+t.size-8;x++){
@@ -48,7 +52,7 @@ public final class AutomaticPlanner {
             }
             if(chosen==null)break;used.add(chosen);reached.add(chosen.a);reached.add(chosen.b);
             Node a=chosen.a,b=chosen.b;
-            routes.add(new RoadPlanner.Route(List.of(new RoadPlanner.Point(a.x,t.height(a.x,a.z),a.z),new RoadPlanner.Point(b.x,t.height(b.x,b.z),b.z)),SETTINGS,OPTIONS));
+            routes.add(new RoadPlanner.Route(List.of(new RoadPlanner.Point(a.x,t.height(a.x,a.z),a.z),new RoadPlanner.Point(b.x,t.height(b.x,b.z),b.z)),settings,OPTIONS));
         }
         if(routes.isEmpty())return new Proposal(List.of(),List.of(),0);
         List<RoadPlanner.Cell> result=new ArrayList<>();int roads=0;

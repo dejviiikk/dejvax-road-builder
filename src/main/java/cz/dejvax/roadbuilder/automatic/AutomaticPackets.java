@@ -10,7 +10,7 @@ import java.util.*;
 
 public final class AutomaticPackets {
     public record History(UUID id,String status,int blocks,String dimension){}
-    public record State(int size,int x,int z,String phase,String message,int progress,int total,int blocks,int connections,int[] counts,byte[] map,List<History> history){}
+    public record State(int size,int x,int z,String phase,String message,int progress,int total,int blocks,int connections,int[] counts,byte[] map,List<History> history,String material){}
     public record Action(String op,int size,String id) implements CustomPacketPayload {
         public static final Type<Action> TYPE=new Type<>(RoadBlocks.id("automatic_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Action> CODEC=StreamCodec.of((b,p)->{b.writeUtf(p.op,24);b.writeInt(p.size);b.writeUtf(p.id,40);},b->new Action(b.readUtf(24),b.readInt(),b.readUtf(40)));

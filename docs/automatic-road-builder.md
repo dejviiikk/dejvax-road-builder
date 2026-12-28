@@ -1,4 +1,4 @@
-# Automatic Road Builder — 0.5.0 BETA
+# Easy Automatic Roads — 0.5.1 BETA
 
 Minecraft Java 26.3 · Fabric Loader 0.20.1+ · Fabric API 0.170.0+26.3 · Java 25.
 
@@ -6,13 +6,16 @@ Minecraft Java 26.3 · Fabric Loader 0.20.1+ · Fabric API 0.170.0+26.3 · Java 
 
 1. V Creative otevři kategorii **Dejvax Road Builder** a vezmi **Automatic Road Builder Tool**.
 2. Pravým tlačítkem na vzduch nebo blok otevři menu. Výchozí oblast je **512 × 512**
-   kolem aktuální pozice hráče; můžeš vybrat **128** nebo **256**. Není potřeba označovat body.
-3. Zvol **Navrhnout silnice**. Menu postupně ukazuje sken a mapu oblasti.
-4. Zkontroluj zlatou síť na mapě. **Stavět ručně podle náhledu** zavře menu a ponechá
-   prostorovou šablonu; nástroj můžeš znovu otevřít pro automatickou stavbu či jiný návrh.
-5. **Postavit automaticky → Potvrdit** zahájí dávkové pokládání vozovky, značení,
+   kolem aktuální pozice hráče. Není potřeba označovat body.
+3. Zvol **Analyzovat okolí**. Menu postupně ukazuje sken a mapu oblasti.
+4. Zkontroluj původní silnice a zlatou síť na mapě. **Zobrazit návrh ve světě** zavře
+   menu a ponechá průhledné modely vozovky, chodníků a obrub. Zobrazuje se pouze aktivní
+   plán, bez obrysů každého bloku. **Jiný návrh** znovu analyzuje okolí s jiným seedem.
+5. **Postavit silnice → Potvrdit** zahájí dávkové pokládání vozovky, značení,
    obrubníků a chodníků. **Zrušit / vrátit stavbu** rozpracovanou stavbu vrátí.
-6. **Historie staveb** obsahuje vlastní stavby, jejich stav a tlačítka **Undo / Redo**.
+6. **Doplňková nastavení** obsahují velikost **128 / 256 / 512**, materiál asfaltu
+   **tmavý / standardní / světlý**, načítání chunků a **Historii staveb** s potvrzením
+   akcí **Undo / Redo**. Změna velikosti nebo materiálu zruší starý návrh; spusť novou analýzu.
 
 Automatické funkce vyžadují Creative a oprávnění operátora úrovně 2, případně
 vlastníka singleplayeru. Ruční Road Design Tool a jeho projekty fungují dál v Survival bez OP.
@@ -40,7 +43,13 @@ jiný seed. Pole 512 × 512 je analyzovaná oblast, nikoli příslib jejího úp
   stavy zahrne do historie a při Undo obnoví až po obnovení půdy.
 - Rozpoznává silniční bloky tohoto modu. Existující vozovka včetně značení se zachová
   přesně; obruby a chodníky lze připojením nové ulice změnit v místě napojení.
-  Libovolné silnice z jiných modů nejsou automaticky odhadované.
+  Nově rozpoznává i plné rovné pásy černého a šedého vanilla betonu: šířka 3–9,
+  délka nejméně 24 a alespoň čtyřnásobek šířky, stejná výška a průchozí okolní půda
+  na obou dlouhých stranách. Kontroluje i šest vrstev podpěry a prostor nad povrchem.
+  Tyto vozovky zachovává, nepřemalovává je modovým asfaltem. Izolované bloky, čtverce,
+  nerovné či neúplné pásy, střechy a nejasná napojení zůstávají fialově **nejisté**
+  a nesmí se přepsat. Rozpoznávání složitých vanilla křižovatek a silnic z jiných
+  modů tato základní podpora neslibuje.
 - Neznámé chunky jsou šedé a nikdy se nevyhodnotí jako prázdné. **Načíst další chunky**
   vyžaduje samostatné potvrzení; může také vygenerovat dosud nevytvořenou část světa.
   Načítá se asynchronně po jednom chunku, s dočasnými tickety, které se po zrušení,
@@ -80,14 +89,16 @@ kámen tato beta nepřepisuje.
 ## English quick start
 
 Use the **Automatic Road Builder Tool** from the existing creative tab. Right-click,
-choose 128/256/512 (512 by default), then **Propose roads**. No start, end or waypoint
-selection is needed. Inspect the map and world preview, choose automatic construction
-with confirmation, manual construction, regeneration or cancellation. **Build history**
+then **Analyze surroundings** (512 × 512 by default). No start, end or waypoint
+selection is needed. Inspect the map, then choose **Build roads**, **Show proposal in
+world** or **Another proposal**. **Additional settings** holds area size, asphalt material,
+chunk loading and **Build history**, with confirmation for construction, Undo and Redo. History
 provides per-owner Undo and Redo. Automatic features require Creative and operator level
 2, or the singleplayer owner. The existing Survival manual workflow and updater remain.
 
 This beta deliberately skips water, structures, exposed rock, unknown chunks and steep
 terrain. It builds up to eight connected local street segments, preserving existing mod
-carriageways and using the existing road blocks. Chunk loading/generation requires a
+carriageways and conservative flat vanilla black/gray concrete strips, while ambiguous
+black surfaces remain protected and marked uncertain. Chunk loading/generation requires a
 separate explicit confirmation. Server changes are bounded and journaled; interrupted
 construction is rolled back, and external edits are preserved as conflicts.

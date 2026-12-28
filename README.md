@@ -1,18 +1,26 @@
-# Dejvax Road Builder — 0.5.0 BETA
+# Dejvax Road Builder — 0.5.1 BETA
 
-**Automatic Road Builder · Minecraft Java 26.3 · Fabric · Java 25**
+**Easy Automatic Roads · Minecraft Java 26.3 · Fabric · Java 25**
 
-## Novinky 0.5.0 — Automatic Road Builder
+## Novinky 0.5.1 — Easy Automatic Roads
 
 Samostatný **Automatic Road Builder Tool** najdeš v původní kreativní kategorii.
-Pravým tlačítkem otevři menu, vyber **128 / 256 / 512** (výchozí 512 × 512 kolem
-hráče) a zvol **Navrhnout silnice**. Žádné body ani příkazy nejsou potřeba.
+Pravým tlačítkem otevři menu a zvol **Analyzovat okolí**. Výchozí oblast je
+**512 × 512** kolem hráče. Žádné body ani příkazy nejsou potřeba.
 
 Mod postupně analyzuje načtený terén, vodu, sklony, stávající silnice a překážky.
 Lokálně navrhne až osm propojených úseků, zobrazí mapu a přesný náhled ve světě.
-Vyber **Postavit automaticky**, **Stavět ručně podle náhledu**, **Vygenerovat jiný
-návrh** nebo **Zrušit**. Automatická stavba po potvrzení položí asfalt, obruby,
-chodníky a značení; **Historie staveb** nabízí Undo/Redo a bezpečný rollback.
+Vyber **Postavit silnice**, **Zobrazit návrh ve světě** nebo **Jiný návrh**.
+Náhled tvoří průhledné modely vozovky, chodníků a obrubníků bez masy obrysů;
+zvýrazňuje se pouze aktivní plán. **Doplňková nastavení** obsahují velikost
+128 / 256 / 512, tmavý / standardní / světlý asfalt, historii a načítání chunků.
+Automatická stavba po potvrzení položí asfalt, obruby, chodníky a značení;
+historie nabízí potvrzené Undo/Redo a bezpečný rollback.
+
+Mapa rozlišuje původní silnice, nový návrh i nejisté povrchy. Souvislé rovné pásy
+černého a šedého vanilla betonu rozpoznává podle geometrie a okolní půdy;
+izolované bloky, čtvercové plochy, střechy a nejasné případy nepovažuje za silnice.
+Rozpoznané vanilla vozovky zachovává v původním materiálu.
 
 Automatické funkce vyžadují **Creative + OP 2** nebo vlastníka singleplayeru.
 Neznámé chunky se vynechávají; další načítání vyžaduje samostatné potvrzení.
@@ -74,8 +82,8 @@ a kontrolou oprávnění. Příkazy `build`, `preview` a `undo` nejsou potřeba 
 
 1. Nainstaluj Minecraft **26.3**, **Fabric Loader 0.20.1+**, **Fabric API 0.170.0+26.3**
    a **Java 25+**. Na multiplayeru patří mod i Fabric API na server i klienty.
-2. Do `mods` vlož `dejvax-road-builder-0.5.0-beta.jar` z
-   [GitHub Releases](https://github.com/dejviiikk/dejvax-road-builder/releases/tag/v0.5.0-beta).
+2. Do `mods` vlož `dejvax-road-builder-0.5.1-beta.jar` z
+   [GitHub Releases](https://github.com/dejviiikk/dejvax-road-builder/releases/tag/v0.5.1-beta).
 3. Vyrob **Road Design Tool** z jednoho železného ingotu a dvou tyček ve svislé řadě.
    Alternativně použij `/road tool`. Pravé tlačítko nástrojem otevře Studio.
 4. Zvol **Nový plán → Trasa → Začátek**. Pravým tlačítkem označ dva povrchové bloky.

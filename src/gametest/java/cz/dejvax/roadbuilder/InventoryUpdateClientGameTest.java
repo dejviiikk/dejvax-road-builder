@@ -26,7 +26,7 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
     }
     private void runScenario(ClientGameTestContext context) throws Exception {
         AtomicInteger requests = new AtomicInteger(), status = new AtomicInteger(200);
-        AtomicReference<String> body = new AtomicReference<>(catalog("0.5.1-beta", "26.3"));
+        AtomicReference<String> body = new AtomicReference<>(catalog("0.5.2-beta", "26.3"));
         var fixture = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         fixture.createContext("/updates", exchange -> { requests.incrementAndGet(); byte[] bytes = body.get().getBytes(StandardCharsets.UTF_8); exchange.sendResponseHeaders(status.get(), bytes.length); exchange.getResponseBody().write(bytes); exchange.close(); });
         fixture.start();
@@ -115,7 +115,7 @@ public class InventoryUpdateClientGameTest implements FabricClientGameTest {
             status.set(503); context.clickScreenButton("roadbuilder.update.check");
             context.waitFor(mc -> checkerRef.get().session().status() == UpdateCheckSession.Status.FAILED, 200);
             context.takeScreenshot("041-update-service-unavailable");
-            status.set(200); body.set(catalog("0.5.1-beta", "26.3")); context.clickScreenButton("roadbuilder.update.check");
+            status.set(200); body.set(catalog("0.5.2-beta", "26.3")); context.clickScreenButton("roadbuilder.update.check");
             context.waitFor(mc -> checkerRef.get().session().status() == UpdateCheckSession.Status.AVAILABLE, 200);
             context.runOnClient(mc -> { checkerRef.get().tick(mc); long count = ((ChatMessagesAccessor) mc.gui.hud.getChat()).roadbuilder$messages().stream().filter(m -> m.content().getString().startsWith("[Dejvax Road Builder]")).count(); if (count != 1) throw new AssertionError("Manual checks repeated notification"); mc.gui.setScreen(null); });
         } finally { fixture.stop(0); Files.deleteIfExists(config); Files.deleteIfExists(config.getParent()); }
