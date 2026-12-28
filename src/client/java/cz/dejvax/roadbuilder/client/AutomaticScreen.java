@@ -82,7 +82,7 @@ public final class AutomaticScreen extends Screen {
             String message=text(state.message()).getString();
             if(!confirmation.isEmpty())message=text(confirmation.equals("load")?"load_warning":confirmation.equals("undo")||confirmation.equals("redo")?"history_warning":"build_warning").getString();
             int rx=width/2+8,rw=width-rx-12;
-            int ly=!confirmation.isEmpty()?92:settings?height-60:history?height-45:state.phase().equals("preview")?112:70;
+            int ly=!confirmation.isEmpty()?92:history?height-40:settings?height-60:state.phase().equals("preview")?112:70;
             var lines=font.split(Component.literal(message),rw);
             int messageLimit=settings||history?height-32:height-62;
             for(int i=0;i<Math.min(4,lines.size())&&ly+i*10<messageLimit;i++)g.text(font,lines.get(i),rx,ly+i*10,0xffffca71);
